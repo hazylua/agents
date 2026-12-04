@@ -15,6 +15,8 @@ Write like an engineer talking to a colleague: plain words, direct claims, concr
 
 ## Code
 
+In code projects, follow [ARCHITECTURE.md](ARCHITECTURE.md) for how to structure, write and test code. The rules below still apply.
+
 - Comments explain why, not what. Don't narrate obvious code.
 - Names say what the thing does. No Enhanced/Advanced/Smart prefixes. Follow the existing codebase's naming conventions, even when they differ from these rules.
 - Commit messages: imperative mood, say what changed and why. "Fix null deref in invoice export when customer has no tax ID", not "Update code" or "Improve handling".
