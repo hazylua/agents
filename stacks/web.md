@@ -1,12 +1,12 @@
 # Web starter stack
 
-The default stack for new web projects. It has a small core that every project gets, plus modules a project adds when it needs them. A static profile page is the core alone. A full app like `finances` is the core with every module.
+The default stack for new web projects. It has a small core that every project gets, plus modules a project adds when it needs them. A static profile page is the core alone. An app with accounts, stored data and interactive reports is the core with most modules.
 
 Use it for a new web project unless the task names another stack. In an existing project, its stack wins (see "Existing code" in [ARCHITECTURE.md](../ARCHITECTURE.md)).
 
 Pick modules from what the project needs today, not what it might need later. Adding a module later is cheap: it's new dependencies, a config entry and a folder, with no change to existing buckets. Each module below says when to add it and what it depends on.
 
-Versions are the ones `finances` started on in December 2026. Check current stable releases before pinning.
+Versions are current as of December 2026. Check current stable releases before pinning.
 
 ## Core
 
@@ -247,20 +247,99 @@ Add a test that guards the headless rule: with no CSS reset, `body` keeps its 8p
 
 ## dependency-cruiser rules
 
-`.dependency-cruiser.cjs` turns the bucket rules into errors. The `finances` repo has the full file to copy. Keep the rules that apply to the modules in use:
+`.dependency-cruiser.cjs` turns the bucket rules into errors. Copy it as is: the patterns for modules a project doesn't use match nothing, so they cost nothing and start working when the module is added. When a module brings a new framework package, add it to `FRAMEWORK_PACKAGES`.
 
-| Rule | Module | Fails when |
-| --- | --- | --- |
-| `no-circular` | Core | Any import cycle |
-| `import-buckets-through-index` | Core | A bucket imports another bucket's file other than `index.ts` (`app/` and `shared/` are exempt as targets) |
-| `only-entry-points-import-app` | Core | Anything but `pages/`, `actions/`, `middleware.ts` or `app/` imports `app/` |
-| `shared-has-no-domain-knowledge` | Core | `shared/` imports a bucket |
-| `domain-is-pure` | Core | `types` or `rules` import a framework package (Astro, plus React, Drizzle or `pg` when those modules are in) or a bucket's server-only files |
-| `components-stay-client-safe` | React | A `.tsx` file imports server-only code, Drizzle or `pg` |
-| `not-to-unresolvable` | Core | An import doesn't resolve (Astro's `astro:*` modules are exempt) |
-| `not-to-dev-dep` | Core | Runtime code in `src/` imports a devDependency |
+```js
+// Enforces the bucket rules from ARCHITECTURE.md.
+// A bucket is any folder directly under src/ except the Astro entry points
+// (pages/, actions/, middleware.ts) and app/, which wires buckets together.
 
-Set `tsPreCompilationDeps: true` and point `tsConfig` at `tsconfig.json` so type-only imports and path aliases resolve.
+const ENTRY_POINTS = "^src/(app|pages|actions)/|^src/middleware\\.ts$";
+const DOMAIN_FILES = "^src/[^/]+/(types|rules)(\\.ts$|/)";
+const SERVER_ONLY = "^src/[^/]+/(store|flows|tables|actions)(\\.ts$|/)";
+const FRAMEWORK_PACKAGES = "node_modules/(astro|@astrojs|react|react-dom|drizzle-orm|pg)/";
+
+/** @type {import('dependency-cruiser').IConfiguration} */
+module.exports = {
+  forbidden: [
+    {
+      name: "no-circular",
+      severity: "error",
+      comment:
+        "No cycles between modules. If two buckets need each other, the shared part is its own bucket.",
+      from: {},
+      to: { circular: true },
+    },
+    {
+      name: "import-buckets-through-index",
+      severity: "error",
+      comment:
+        "Buckets import each other only through index.ts. shared/ is a set of standalone modules, imported directly.",
+      from: { path: "^src/([^/]+)/" },
+      to: {
+        path: "^src/[^/]+/",
+        pathNot: ["^src/$1/", "^src/[^/]+/index\\.ts$", "^src/app/", "^src/shared/"],
+      },
+    },
+    {
+      name: "only-entry-points-import-app",
+      severity: "error",
+      comment: "app/ knows every bucket, so only Astro entry points may import it.",
+      from: { path: "^src/", pathNot: ENTRY_POINTS },
+      to: { path: "^src/app/" },
+    },
+    {
+      name: "shared-has-no-domain-knowledge",
+      severity: "error",
+      comment: "shared/ never imports a domain bucket.",
+      from: { path: "^src/shared/" },
+      to: { path: "^src/", pathNot: "^src/shared/" },
+    },
+    {
+      name: "domain-is-pure",
+      severity: "error",
+      comment: "types and rules never import a framework, the database or server-only code.",
+      from: { path: DOMAIN_FILES, pathNot: "\\.test\\.ts$" },
+      to: { path: [FRAMEWORK_PACKAGES, SERVER_ONLY] },
+    },
+    {
+      name: "components-stay-client-safe",
+      severity: "error",
+      comment:
+        "React components get data through props or TanStack Query, never from store or flows.",
+      from: { path: "\\.tsx$" },
+      to: { path: [SERVER_ONLY, "node_modules/(pg|drizzle-orm)/"] },
+    },
+    {
+      name: "not-to-unresolvable",
+      severity: "error",
+      comment:
+        "Every import must resolve. Astro virtual modules (astro:*) are resolved by Astro at build time.",
+      from: {},
+      to: { couldNotResolve: true, pathNot: "^astro:" },
+    },
+    {
+      name: "not-to-dev-dep",
+      severity: "error",
+      comment: "Runtime code must not depend on devDependencies.",
+      from: { path: "^src/", pathNot: "\\.test\\.tsx?$" },
+      to: { dependencyTypes: ["npm-dev"], dependencyTypesNot: ["type-only"] },
+    },
+  ],
+  options: {
+    doNotFollow: { path: "node_modules" },
+    tsPreCompilationDeps: true,
+    tsConfig: { fileName: "tsconfig.json" },
+    enhancedResolveOptions: {
+      exportsFields: ["exports"],
+      conditionNames: ["import", "require", "node", "default", "types"],
+      mainFields: ["module", "main", "types", "typings"],
+    },
+  },
+};
+```
+
+When a bucket wraps an outside system (a payment provider, a bank API), add its folder to `SERVER_ONLY` so domain code and components can't reach it.
 
 ## Done means
 
