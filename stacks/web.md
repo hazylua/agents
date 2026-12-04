@@ -1,103 +1,50 @@
 # Web starter stack
 
-The default stack for new web projects: a full-stack Astro app with React islands, PostgreSQL and a headless UI. It comes from the `finances` project and drops what was specific to it (Pluggy, money rules, the reports).
+The default stack for new web projects. It has a small core that every project gets, plus modules a project adds when it needs them. A static profile page is the core alone. A full app like `finances` is the core with every module.
 
-Use it for a new web project unless the task names another stack. In an existing project, its stack wins (see "Existing code" in [ARCHITECTURE.md](../ARCHITECTURE.md)). Leave out the pieces a project doesn't need: a static site has no database, adapter or Actions.
+Use it for a new web project unless the task names another stack. In an existing project, its stack wins (see "Existing code" in [ARCHITECTURE.md](../ARCHITECTURE.md)).
 
-Versions below are the ones `finances` started on in December 2026. Check current stable releases before pinning.
+Pick modules from what the project needs today, not what it might need later. Adding a module later is cheap: it's new dependencies, a config entry and a folder, with no change to existing buckets. Each module below says when to add it and what it depends on.
 
-## Stack
+Versions are the ones `finances` started on in December 2026. Check current stable releases before pinning.
+
+## Core
 
 | Concern | Choice | Notes |
 | --- | --- | --- |
-| Framework | Astro 7, `output: "server"`, `@astrojs/node` standalone | Routing, SSR, API endpoints, middleware and Astro Actions. No separate backend, no Next.js, TanStack Start or Router alongside it |
-| UI | React 19 islands through `@astrojs/react` | Astro components for static layout. Hydrate an island only where there's interaction, never a whole page |
+| Framework | Astro 7, static output | Routing, layouts, content. Vite through Astro. No Next.js or TanStack Start alongside it |
 | Language | TypeScript, `astro/tsconfigs/strictest` | Node 22 LTS or later |
-| Styling | Tailwind CSS v4 via `@tailwindcss/vite`, utilities only | No Preflight, no default theme. The default app is unstyled (see "Headless UI") |
-| Database | PostgreSQL 18, Drizzle ORM, Drizzle Kit | Local Postgres through `compose.yaml` |
-| Validation | Zod 4 | Infer types with `z.infer`. Environment variables use `astro:env` instead |
-| Server state in the browser | `@tanstack/react-query` | Calls Astro Actions or API endpoints |
-| Tables | `@tanstack/react-table`, headless | When a feature has a real table |
-| Charts | Modular D3 (`d3-scale`, then `d3-shape` and others as needed) | React owns the DOM. D3 only computes scales and paths |
-| i18n | i18next | Per [ARCHITECTURE.md](../ARCHITECTURE.md) "Internationalization" |
 | Package manager | pnpm | |
 | Lint and format | Oxlint and Oxfmt | Never run a second linter or formatter beside them |
 | Diagnostics | `astro check` | |
+| Unit tests | Vitest | Tests sit next to their code |
 | Boundaries | dependency-cruiser | Enforces the bucket rules |
-| Tests | Vitest for unit and integration, Playwright for the browser | |
 | Git hooks | Husky and lint-staged | |
 
-Add TanStack Form, Virtual or Store only for a concrete need: Form for complex forms (Zod stays the only validation), Virtual when a list is measured to be slow, Store when local state, Query and URL parameters can't cover it.
+The UI is headless: the default app ships no colors, fonts, spacing scale, borders or CSS reset, and a design system comes in later as an adapter (see the Styling module). Use semantic HTML and keyboard-accessible behavior. Don't swap semantic elements for `div`s.
 
-State, in order of preference: React local state, TanStack Query for server state, URL parameters for shareable filters, Astro server state. Never copy server state into a second client store.
+### Layout
 
-## Layout
-
-Domain buckets as in [ARCHITECTURE.md](../ARCHITECTURE.md), with Astro's required folders on top:
+Domain buckets as in [ARCHITECTURE.md](../ARCHITECTURE.md), with Astro's folders on top:
 
 ```
 src/
-  pages/          # Astro routes, thin handlers
-  actions/        # Astro Actions, thin handlers
-  middleware.ts
-  app/            # wiring: the Drizzle client, the layout, islands that combine buckets
-  shared/         # no domain knowledge: Result type, dates, formatting, the database factory
-  <domain>/       # one bucket per domain: types, rules, flows, tables, store, components, index.ts
-e2e/              # Playwright, since these tests cross buckets
-drizzle/          # generated migrations
+  pages/          # Astro routes
+  app/            # wiring: the layout, and whatever the modules add
+  shared/         # no domain knowledge: Result type, dates, formatting
+  <domain>/       # one bucket per domain, with index.ts as its public surface
 ```
 
-- Handlers (`.astro` pages, Actions, endpoints, middleware) parse input with Zod, call one flow and format the output. Map result errors to `ActionError` codes or HTTP statuses there.
-- Each bucket keeps its Drizzle schema in `tables.ts`. Drizzle Kit reads `src/*/tables.ts`.
-- The Drizzle client is created once in `app/` and passed to store functions as an argument. Flows open the transaction and never hold it across an outside HTTP call.
-- React components never import `store`, `flows`, `tables` or `actions`. Data arrives through props or TanStack Query. When browser code needs a bucket, give the bucket a `ui.ts` (components, labels, pure rules, types) and a `queries.ts` (Query keys and Action calls) that never reach the database, and import those instead of `index.ts`.
-- Expected failures return a `Result`:
+Modules add `actions/` and `middleware.ts` (Server), `tables.ts` and `store.ts` in buckets (Database), `.tsx` components in buckets (React), `e2e/` (Browser tests). Create a folder when its first file lands.
+
+Expected failures return a `Result`:
 
 ```ts
 // src/shared/result.ts
 export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 ```
 
-## Headless UI
-
-The default app ships no visual design: no colors, fonts, spacing scale, borders or reset. A styling system is added later as an adapter, without changing components.
-
-- Tailwind loads utilities only. No component hardcodes Tailwind classes or depends on Tailwind in its API.
-- Components expose `className`, `style`, `data-*` state attributes (`data-selected`, `data-sort-direction`) and composition, so an adapter can style them.
-- Semantic HTML and accessible keyboard behavior come first. Don't swap semantic elements for `div`s.
-- A Playwright test guards the rule: with no reset, `body` keeps its 8px margin and `h1` its 32px size.
-
-## Setup
-
-Scaffold with `pnpm create astro`, then add the pieces below.
-
-`astro.config.ts`:
-
-```ts
-import node from "@astrojs/node";
-import react from "@astrojs/react";
-import tailwindcss from "@tailwindcss/vite";
-import { defineConfig, envField } from "astro/config";
-
-export default defineConfig({
-  output: "server",
-  adapter: node({ mode: "standalone" }),
-  integrations: [react()],
-  vite: { plugins: [tailwindcss()] },
-  env: {
-    schema: {
-      DATABASE_URL: envField.string({ context: "server", access: "secret", url: true }),
-    },
-  },
-});
-```
-
-`src/app/tailwind.css`, imported once by the layout:
-
-```css
-/* Utilities only: no Preflight, no default theme. A styling adapter brings its own @theme. */
-@import "tailwindcss/utilities.css" layer(utilities);
-```
+### Core config
 
 `tsconfig.json`:
 
@@ -105,9 +52,97 @@ export default defineConfig({
 {
   "extends": "astro/tsconfigs/strictest",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"],
-  "compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "react" }
+  "exclude": ["dist"]
 }
+```
+
+`.oxlintrc.json` (add `react` and `jsx-a11y` to `plugins` with the React module):
+
+```json
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-imports": "error",
+    "import/no-cycle": "error",
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }]
+  },
+  "ignorePatterns": ["dist/**", ".astro/**"]
+}
+```
+
+`package.json`:
+
+```json
+{
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "lint": "oxlint && depcruise src",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "vitest run",
+    "verify": "pnpm check && pnpm lint && pnpm format:check && pnpm test",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs,json,jsonc,css,md}": ["oxfmt --no-error-on-unmatched-pattern"],
+    "*.{ts,tsx,js,mjs,cjs,astro}": ["oxlint"]
+  }
+}
+```
+
+`.husky/pre-commit`:
+
+```sh
+pnpm exec lint-staged
+pnpm exec depcruise src
+```
+
+`vitest.config.ts` includes `src/**/*.test.{ts,tsx}`.
+
+## Modules
+
+### Server
+
+Add it when the project needs anything at request time: API endpoints, form handling, sign-in, Astro Actions, middleware or server-rendered pages. A site that can be built once and served as files doesn't need it.
+
+- Astro `output: "server"` with an adapter for the host: `@astrojs/node` in standalone mode by default, or the host's own adapter (for example `@astrojs/cloudflare` on Cloudflare Workers). A mostly static site can keep static output and opt single routes into SSR with `export const prerender = false`.
+- Zod 4 validates every untrusted input in its handler, before it reaches a flow. Infer types with `z.infer` instead of keeping a hand-written copy.
+- Environment variables use `astro:env`, not a parallel Zod schema.
+- Handlers (pages, Actions, endpoints, middleware) parse input, call one flow and format the output. They map result errors to `ActionError` codes or HTTP statuses.
+
+```ts
+// astro.config.ts
+import node from "@astrojs/node";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  output: "server",
+  adapter: node({ mode: "standalone" }),
+});
+```
+
+### Database
+
+Needs Server. Add it when the project stores its own data.
+
+- PostgreSQL 18, Drizzle ORM and Drizzle Kit. Local Postgres runs through `compose.yaml`.
+- Each bucket keeps its schema in `tables.ts` and its queries in `store.ts`. Drizzle Kit reads `src/*/tables.ts`.
+- The Drizzle client is created once in `app/` and passed to store functions as an argument. A flow opens the transaction and passes it down, and never holds it across an outside HTTP call.
+
+Add `DATABASE_URL` to the `astro:env` schema:
+
+```ts
+env: {
+  schema: {
+    DATABASE_URL: envField.string({ context: "server", access: "secret", url: true }),
+  },
+},
 ```
 
 `drizzle.config.ts`:
@@ -152,78 +187,84 @@ volumes:
   postgres-data:
 ```
 
-`.oxlintrc.json`:
+Scripts: `"db:generate": "drizzle-kit generate"` and `"db:migrate": "drizzle-kit migrate"`. Add `drizzle/**` to Oxlint's `ignorePatterns` and `drizzle/meta/**` to Oxfmt's.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import", "react", "jsx-a11y", "vitest"],
-  "categories": { "correctness": "error", "suspicious": "error" },
-  "rules": {
-    "typescript/no-explicit-any": "error",
-    "typescript/no-non-null-assertion": "error",
-    "typescript/consistent-type-imports": "error",
-    "import/no-cycle": "error",
-    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }]
-  },
-  "ignorePatterns": ["dist/**", ".astro/**", "drizzle/**"]
-}
-```
+### React
 
-`package.json` scripts and hooks:
+Add it when a page needs client-side interaction that a plain `<script>` in an Astro component can't handle cleanly: shared state across controls, a form with live validation, a sortable table.
 
-```json
-{
-  "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "check": "astro check",
-    "lint": "oxlint && depcruise src",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
-    "test": "vitest run",
-    "test:e2e": "playwright test",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "verify": "pnpm check && pnpm lint && pnpm format:check && pnpm test",
-    "prepare": "husky"
-  },
-  "lint-staged": {
-    "*.{ts,tsx,js,mjs,cjs,json,jsonc,css,md}": ["oxfmt --no-error-on-unmatched-pattern"],
-    "*.{ts,tsx,js,mjs,cjs,astro}": ["oxlint"]
-  }
-}
-```
+- React 19 through `@astrojs/react`. Astro components stay the default for layout and static content. Hydrate an island only where there's interaction, never a whole page.
+- A component lives in the bucket of the feature it shows. State is plain data; changes go through named reducer functions in the same bucket.
+- Components get data through props (or TanStack Query, below). They never import `store`, `flows`, `tables` or `actions`. When browser code needs a bucket that has server code, give the bucket a `ui.ts` (components, labels, pure rules, types) and import that instead of `index.ts`.
+- Expose `className`, `style`, `data-*` state attributes (`data-selected`, `data-sort-direction`) and composition, so a styling adapter can style components without changing them.
 
-`.husky/pre-commit`:
+Add `integrations: [react()]` to `astro.config.ts`, `"jsx": "react-jsx"` and `"jsxImportSource": "react"` to `tsconfig.json`'s `compilerOptions`, and `react` and `jsx-a11y` to Oxlint's plugins.
 
-```sh
-pnpm exec lint-staged
-pnpm exec depcruise src
-```
+### Data UI
 
-`vitest.config.ts` includes `src/**/*.test.{ts,tsx}`, so tests sit next to their code. `playwright.config.ts` runs against the built server (`pnpm build && node dist/server/entry.mjs`), not `astro preview`, which detaches when run without a TTY.
+Needs React. Add each package for a concrete use, not by default:
 
-### dependency-cruiser
-
-`.dependency-cruiser.cjs` turns the bucket rules into errors. The `finances` repo has the full file; these are its rules:
-
-| Rule | Fails when |
+| Package | Add when |
 | --- | --- |
-| `no-circular` | Any import cycle |
-| `import-buckets-through-index` | A bucket imports another bucket's file other than `index.ts` (`app/` and `shared/` are exempt as targets) |
-| `only-entry-points-import-app` | Anything but `pages/`, `actions/`, `middleware.ts` or `app/` imports `app/` |
-| `shared-has-no-domain-knowledge` | `shared/` imports a bucket |
-| `domain-is-pure` | `types` or `rules` import Astro, React, Drizzle, `pg` or a bucket's `store`, `flows`, `tables` or `actions` |
-| `components-stay-client-safe` | A `.tsx` file imports server-only code, Drizzle or `pg` |
-| `not-to-unresolvable` | An import doesn't resolve (Astro's `astro:*` modules are exempt) |
-| `not-to-dev-dep` | Runtime code in `src/` imports a devDependency |
+| `@tanstack/react-query` | Islands load or change server data (needs Server). Query keys, options and Action calls go in the bucket's `queries.ts` |
+| `@tanstack/react-table`, headless | A feature has a real table: sorting, filtering, pagination |
+| `@tanstack/react-virtual` | A list is measured to be slow |
+| `@tanstack/react-form` | A form is complex enough that field management pays off. Zod stays the only validation |
+| `@tanstack/store` | Local state, Query and URL parameters can't cover the shared state |
+
+State, in order of preference: React local state, TanStack Query for server state, URL parameters for shareable filters, Astro server state. Never copy server state into a second client store. Don't add TanStack Router or Start: Astro routes.
+
+### Charts
+
+Needs React. Use D3's modular packages, starting with `d3-scale` and adding `d3-shape`, `d3-format` or others when a chart needs them. React owns the DOM; D3 only computes scales and paths. Charts get normalized data through props. Marks paint with `currentColor` so any stylesheet can override them, and each chart offers the same data as a table.
+
+### Styling
+
+Add it when the project needs utility classes or a design system.
+
+- Tailwind CSS v4 through `@tailwindcss/vite`, loading utilities only: no Preflight, no default theme. A design system supplies its own `@theme` as an adapter.
+- No component hardcodes Tailwind classes or depends on Tailwind in its API.
+
+```css
+/* src/app/tailwind.css, imported once by the layout.
+   Utilities only: no Preflight, no default theme. A styling adapter brings its own @theme. */
+@import "tailwindcss/utilities.css" layer(utilities);
+```
+
+Add `vite: { plugins: [tailwindcss()] }` to `astro.config.ts`.
+
+### i18n
+
+Add it when the project has user-facing text, per "Internationalization" in [ARCHITECTURE.md](../ARCHITECTURE.md). Use i18next, with message keys prefixed by the owning bucket. Format dates, numbers and currency with `Intl`.
+
+### Browser tests
+
+Add it when a page has behavior worth checking in a browser: navigation, forms, islands. Playwright, with tests in the top-level `e2e/` because they cross buckets. Script: `"test:e2e": "playwright test"`.
+
+Run tests against the production build, not the dev server. With the Server module and the Node adapter, the web server command is `pnpm build && node dist/server/entry.mjs` (`astro preview` detaches when run without a TTY). For static output, build and serve `dist/` with a static file server.
+
+Add a test that guards the headless rule: with no CSS reset, `body` keeps its 8px margin and `h1` its 32px font size.
+
+## dependency-cruiser rules
+
+`.dependency-cruiser.cjs` turns the bucket rules into errors. The `finances` repo has the full file to copy. Keep the rules that apply to the modules in use:
+
+| Rule | Module | Fails when |
+| --- | --- | --- |
+| `no-circular` | Core | Any import cycle |
+| `import-buckets-through-index` | Core | A bucket imports another bucket's file other than `index.ts` (`app/` and `shared/` are exempt as targets) |
+| `only-entry-points-import-app` | Core | Anything but `pages/`, `actions/`, `middleware.ts` or `app/` imports `app/` |
+| `shared-has-no-domain-knowledge` | Core | `shared/` imports a bucket |
+| `domain-is-pure` | Core | `types` or `rules` import a framework package (Astro, plus React, Drizzle or `pg` when those modules are in) or a bucket's server-only files |
+| `components-stay-client-safe` | React | A `.tsx` file imports server-only code, Drizzle or `pg` |
+| `not-to-unresolvable` | Core | An import doesn't resolve (Astro's `astro:*` modules are exempt) |
+| `not-to-dev-dep` | Core | Runtime code in `src/` imports a devDependency |
 
 Set `tsPreCompilationDeps: true` and point `tsConfig` at `tsconfig.json` so type-only imports and path aliases resolve.
 
 ## Done means
 
 - `pnpm verify` passes: Astro check, Oxlint, dependency-cruiser, Oxfmt and Vitest.
-- Rules are pure and unit-tested without mocks. Store and flows have a few integration tests against a real Postgres.
-- Every input boundary is parsed with Zod in its handler.
-- No styling was added to the default app.
+- Rules are pure and unit-tested without mocks. With the Database module, store and flows have a few integration tests against a real Postgres.
+- With the Server module, every input boundary is parsed with Zod in its handler.
+- No styling was added to the default app unless the project adopted a design system.
