@@ -131,6 +131,7 @@ Rust:
 
 TypeScript and React:
 
+- New web projects start from the [web starter stack](stacks/web.md): Astro with React islands, PostgreSQL through Drizzle, Zod, a headless UI and the tooling that checks these rules. Use it unless the task names another stack.
 - A bucket is a folder whose `index.ts` exports its public surface. No imports into another bucket's files; enforce it with dependency-cruiser or ESLint's `no-restricted-imports`.
 - Data is `type`s and discriminated unions. No classes unless a library requires one.
 - Validate untrusted input (HTTP bodies, files, IPC messages) against a schema in the handler, before it reaches a flow.
