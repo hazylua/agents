@@ -27,27 +27,27 @@ In code projects, follow [ARCHITECTURE.md](ARCHITECTURE.md) for how to structure
 
 A repository that publishes pages on hazylua.dev gets one path on the domain, named after the repository, and its own Cloudflare Worker that serves only that path.
 
-- **Path:** `hazylua.dev/<repository>/`. A repository named `designs` serves `hazylua.dev/designs/` and everything below it, and nothing outside it. Never claim the domain root or another repository's path.
-- **Worker name:** `hazylua-<repository>`, so `hazylua-designs`. Use the same name as the package name of the deploy folder.
+- **Path:** `hazylua.dev/<repository>/`. A repository named `notes` serves `hazylua.dev/notes/` and everything below it, and nothing outside it. Never claim the domain root or another repository's path.
+- **Worker name:** `hazylua-<repository>`, so `hazylua-notes`.
 - **Routes:** `hazylua.dev/<repository>` and `hazylua.dev/<repository>/*`, in the `hazylua.dev` zone. Turn on the workers.dev address too, and serve the same paths there (`hazylua-<repository>.<account>.workers.dev/<repository>/`), for networks that block the domain.
 - **Paths below the root follow the repository's folders.** A tool in `tools/palette-generator/` is served at `/<repository>/tools/palette-generator/`. `/<repository>/` is a plain index page linking what the repository publishes, and each published folder with more than one entry gets the same kind of index.
 - **Build output mirrors the domain.** The build writes to `dist/`, whose root is the domain's root, so every file lands under `dist/<repository>/`. Pages use relative links, so they work at any path and on both addresses.
 - **Renaming a Worker creates a new one.** Cloudflare doesn't move routes, builds or the workers.dev address to the new name. When a Worker's name changes, say which old Worker, routes and build connection the owner must remove or reconnect by hand.
 
-A static-only Worker for a repository named `designs`, in `cloudflare.config.ts`:
+A static-only Worker for a repository named `notes`, in `cloudflare.config.ts`:
 
 ```ts
 import { defineConfig, triggers } from "cf/config";
 
 export default defineConfig({
   worker: {
-    name: "hazylua-designs",
+    name: "hazylua-notes",
     compatibilityDate: "2026-11-20",
     workersDev: true,
     assets: { htmlHandling: "auto-trailing-slash" },
     triggers: [
-      triggers.fetch({ pattern: "hazylua.dev/designs", zone: "hazylua.dev" }),
-      triggers.fetch({ pattern: "hazylua.dev/designs/*", zone: "hazylua.dev" }),
+      triggers.fetch({ pattern: "hazylua.dev/notes", zone: "hazylua.dev" }),
+      triggers.fetch({ pattern: "hazylua.dev/notes/*", zone: "hazylua.dev" }),
     ],
   },
 });
