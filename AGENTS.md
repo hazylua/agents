@@ -23,16 +23,33 @@ In code projects, follow [ARCHITECTURE.md](ARCHITECTURE.md) for how to structure
 - Docstrings describe behavior, inputs, outputs and failure cases. No sales pitch.
 - Don't add trailers to git commits messages and the like, as a housekeeping rule. For example, no "Co-authored by:" trailers. Keep them clean.
 
+## Writing instructions
+
+When you write a rule for agents, in this file or any other:
+
+- **State the general rule first, independent of any one tool, host or platform.** Say what must hold and why, in terms that still apply if the tool changes.
+- **Then add a section per specific case** (a host, a language, a framework) that says how to meet the rule there: names, config, commands, pitfalls. A specific section adds to the general rule and never contradicts it.
+- When only one case exists today, still write the general rule and that one case separately, so a second case is a new section and not a rewrite.
+
 ## Publishing on hazylua.dev
 
-A repository that publishes pages on hazylua.dev gets one path on the domain, named after the repository, and its own Cloudflare Worker that serves only that path.
+A repository that publishes pages on hazylua.dev gets one path on the domain, named after the repository, and one deployment of its own that serves only that path. This holds on any host.
 
 - **Path:** `hazylua.dev/<repository>/`. A repository named `notes` serves `hazylua.dev/notes/` and everything below it, and nothing outside it. Never claim the domain root or another repository's path.
-- **Worker name:** `hazylua-<repository>`, so `hazylua-notes`.
-- **Routes:** `hazylua.dev/<repository>` and `hazylua.dev/<repository>/*`, in the `hazylua.dev` zone. Turn on the workers.dev address too, and serve the same paths there (`hazylua-<repository>.<account>.workers.dev/<repository>/`), for networks that block the domain.
-- **Paths below the root follow the repository's folders.** A tool in `tools/palette-generator/` is served at `/<repository>/tools/palette-generator/`. `/<repository>/` is a plain index page linking what the repository publishes, and each published folder with more than one entry gets the same kind of index.
-- **Build output mirrors the domain.** The build writes to `dist/`, whose root is the domain's root, so every file lands under `dist/<repository>/`. Pages use relative links, so they work at any path and on both addresses.
-- **Renaming a Worker creates a new one.** Cloudflare doesn't move routes, builds or the workers.dev address to the new name. When a Worker's name changes, say which old Worker, routes and build connection the owner must remove or reconnect by hand.
+- **Deployment name:** `hazylua-<repository>`, so `hazylua-notes`, for whatever the host calls a deployment (a Worker, a site, a service, an app).
+- **Paths below the root follow the repository's folders.** A tool in `tools/converter/` is served at `/<repository>/tools/converter/`. `/<repository>/` is a plain index page linking what the repository publishes, and each published folder with more than one entry gets the same kind of index.
+- **Build output mirrors the domain.** The build writes to `dist/`, whose root is the domain's root, so every file lands under `dist/<repository>/`. Pages use relative links, so they work at any path and on any second address the host gives.
+- **A fallback address.** Where the host offers its own address beside the domain, turn it on and serve the same paths there, for networks that block a young domain.
+- **Renaming a deployment may create a new one.** Check whether the host moves routes, build connections and addresses to the new name. Where it doesn't, say which old deployment, routes and build connection the owner must remove or reconnect by hand.
+
+### On Cloudflare
+
+- The deployment is a Worker named `hazylua-<repository>` serving static assets, with no code unless a page needs a server.
+- Routes: `hazylua.dev/<repository>` and `hazylua.dev/<repository>/*`, in the `hazylua.dev` zone. A Pages project can't serve one path of a domain, so use a Worker.
+- Fallback address: set `workersDev: true`, which serves the same files at `hazylua-<repository>.<account>.workers.dev/<repository>/`.
+- Set `htmlHandling: "auto-trailing-slash"` so `/x/` serves `x/index.html`.
+- Deploy with Workers Builds from the default branch: build command `npm run build`, deploy command `npx cf deploy dist`, in the folder holding the config. Workers Builds is tied to the Worker's name, so a config whose name differs from the connected Worker doesn't deploy there.
+- Renaming: rename the Worker in the dashboard before merging a config with the new name. That keeps its routes and build connection. Deploying a new name without renaming creates a second Worker and leaves the old one serving its routes.
 
 A static-only Worker for a repository named `notes`, in `cloudflare.config.ts`:
 
