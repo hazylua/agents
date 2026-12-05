@@ -1,0 +1,13 @@
+{
+  "name": "hazylua-agents",
+  "private": true,
+  "type": "module",
+  "description": "Serves hazylua.dev/agents/*: the instruction files as raw markdown, an llms.txt index, and the whole suite in one file at /agents/.",
+  "scripts": {
+    "build": "node build.mjs",
+    "deploy": "node build.mjs && cf deploy dist"
+  },
+  "devDependencies": {
+    "cf": "1.0.0-rc.7"
+  }
+}
