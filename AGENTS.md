@@ -21,7 +21,14 @@ In code projects, follow [ARCHITECTURE.md](ARCHITECTURE.md) for how to structure
 - Names say what the thing does. No Enhanced/Advanced/Smart prefixes. Follow the existing codebase's naming conventions, even when they differ from these rules.
 - Commit messages: imperative mood, say what changed and why. "Fix null deref in invoice export when customer has no tax ID", not "Update code" or "Improve handling".
 - Docstrings describe behavior, inputs, outputs and failure cases. No sales pitch.
-- Don't add trailers to git commits messages and the like, as a housekeeping rule. For example, no "Co-authored by:" trailers. Keep them clean.
+
+## Housekeeping
+
+Commit messages, pull request descriptions, tags, release notes and anything else that stays in a project's history must be self-contained. A reader who has only the repository should understand what changed and why, without access to the conversation, tool or person that produced it.
+
+- No trailers. For example, don't add "Co-authored-by:", "Signed-off-by:" or a "Generated with" line.
+- No references to outside context: chat threads, sessions, prompts, who asked for the change, or links to the tool that made it. If a reason came from a conversation, write the reason itself.
+- A link to the same repository's own issues or pull requests is fine, as long as the message still says what it needs to without following the link.
 
 ## Writing instructions
 
