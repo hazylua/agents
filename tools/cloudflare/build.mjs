@@ -3,6 +3,8 @@
 //   agents/index.html      the page at /agents/: the whole suite in one markdown document, served as text/plain
 //   agents/llms-full.txt   the same document, under the name llms.txt readers look for
 //   agents/llms.txt        an index in the llms.txt format, linking each file
+//   agents/VERSION         the suite's version, one integer from VERSION in the repository, so a reader can check it
+//                          cheaply and fetch everything again only when it changes
 //   agents/<file>.md       each instruction file as-is, at the path it has in the repository (AGENTS.md, stacks/web.md)
 //   _headers               the text type for the main page and the .md files, which browsers would otherwise download
 // Tooling, not part of any instruction: plain Node 22 or later, no dependencies beyond wrangler for deploying.
@@ -26,6 +28,9 @@ const KNOWN = [
 const STACK_NOTE = "A starter stack, used when ARCHITECTURE.md points to it.";
 const SKIP = new Set(["README.md"]); // about the repository, not an instruction
 
+const version = readFileSync(join(repo, "VERSION"), "utf8").trim();
+if (!/^[1-9]\d*$/.test(version)) throw new Error(`VERSION must hold one positive integer, found "${version}"`);
+
 const mdIn = (dir) =>
   existsSync(join(repo, dir))
     ? readdirSync(join(repo, dir)).filter((n) => n.endsWith(".md") && !SKIP.has(n)).sort().map((n) => (dir ? `${dir}/${n}` : n))
@@ -41,8 +46,11 @@ const files = ordered
 
 const listing = files.map((f) => `- [${f.path}](${f.path})${f.note ? `: ${f.note}` : ""}`).join("\n");
 const intro = `Instruction files for coding agents. Follow them unless the user's instructions for the task say otherwise.`;
+const versionNote = `Version ${version}. The version goes up with every change to any file. If you keep a copy, note its version and fetch [VERSION](VERSION), which holds only the number; fetch the files again when it differs.`;
 
 const full = `# Agent instructions
+
+${versionNote}
 
 ${intro} This document holds every file, in order, each between \`<!-- file: <path> -->\` and \`<!-- end: <path> -->\`. Links between files use the paths below. To keep them in a project, save each section under its path.
 
@@ -54,6 +62,8 @@ ${files.map((f) => `<!-- file: ${f.path} -->\n\n${f.text}\n<!-- end: ${f.path} -
 const index = `# Agent instructions
 
 > ${intro}
+
+${versionNote}
 
 The whole suite in one file: [llms-full.txt](llms-full.txt), also served at this folder's own address.
 
@@ -71,6 +81,7 @@ mkdirSync(root, { recursive: true });
 writeFileSync(join(root, "index.html"), full);
 writeFileSync(join(root, "llms-full.txt"), full);
 writeFileSync(join(root, "llms.txt"), index);
+writeFileSync(join(root, "VERSION"), `${version}\n`);
 
 // The main page is markdown under an index.html name, so it answers at /agents/; say what it really is. text/plain,
 // not text/markdown, because some browsers download text/markdown instead of showing it. A * also matches across /, so
@@ -78,6 +89,6 @@ writeFileSync(join(root, "llms.txt"), index);
 const text = "  Content-Type: text/plain; charset=utf-8\n";
 writeFileSync(
   join(dist, "_headers"),
-  ["/agents", "/agents/", "/agents/index.html", "/agents/*.md"].map((p) => `${p}\n${text}`).join(""),
+  ["/agents", "/agents/", "/agents/index.html", "/agents/*.md", "/agents/VERSION"].map((p) => `${p}\n${text}`).join(""),
 );
-console.log(`dist/ ready: ${files.length} instruction files for /agents/ (${files.map((f) => f.path).join(", ")})`);
+console.log(`dist/ ready: version ${version}, ${files.length} instruction files for /agents/ (${files.map((f) => f.path).join(", ")})`);
