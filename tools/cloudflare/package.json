@@ -5,9 +5,9 @@
   "description": "Serves hazylua.dev/agents/*: the instruction files as raw markdown, an llms.txt index, and the whole suite in one file at /agents/.",
   "scripts": {
     "build": "node build.mjs",
-    "deploy": "node build.mjs && cf deploy dist"
+    "deploy": "node build.mjs && wrangler deploy"
   },
   "devDependencies": {
-    "cf": "1.0.0-rc.7"
+    "wrangler": "4.171.0"
   }
 }
