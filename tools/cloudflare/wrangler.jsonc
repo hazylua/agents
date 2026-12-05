@@ -1,0 +1,16 @@
+// The Worker that serves hazylua.dev/agents/*: static files only, no code. `node build.mjs` writes them to dist/, whose
+// root is the domain's root, and `wrangler deploy` uploads them. The Worker has no routes or address of its own: the
+// site's gateway Worker owns hazylua.dev and its workers.dev address, and forwards /agents and /agents/* here through a
+// service binding to this Worker's name. Renaming the Worker means changing that binding too.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hazylua-agents",
+  "compatibility_date": "2026-11-20",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "dist",
+    // /x/ serves x/index.html and /x redirects to /x/.
+    "html_handling": "auto-trailing-slash"
+  }
+}
