@@ -8,4 +8,4 @@ They're published at <https://hazylua.dev/agents/>, which returns every file in 
 
 ## License
 
-Anyone may use, change and share these files for free for noncommercial purposes. Selling them or using them commercially is not allowed. The instruction files (the Markdown files) are under [CC BY-NC 4.0](LICENSE-CONTENT), and the code in `tools/` is under [PolyForm Noncommercial 1.0.0](LICENSE). Both cover every version of the repository, including commits made before the license files were added.
+[MIT](LICENSE). It covers every version of the repository, including commits made before the license file was added.
