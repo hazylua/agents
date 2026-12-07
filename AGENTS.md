@@ -29,13 +29,13 @@ Commit messages, pull request descriptions, tags, release notes and anything els
 - No trailers. For example, don't add "Co-authored-by:", "Signed-off-by:" or a "Generated with" line.
 - No references to outside context: chat threads, sessions, prompts, who asked for the change, or links to the tool that made it. If a reason came from a conversation, write the reason itself.
 - A link to the same repository's own issues or pull requests is fine, as long as the message still says what it needs to without following the link.
-- Author commits as the repository's owner, Yago <hazylua@proton.me>, not as the agent or tool that wrote them. Set the name and email in the repository's git config before the first commit. Hosts credit every other commit author when they combine commits, which adds a trailer.
+- Author commits as the repository's owner, hazylua <hazylua@proton.me>, not as the agent or tool that wrote them. Set the name and email in the repository's git config before the first commit. Hosts credit every other commit author when they combine commits, which adds a trailer.
 - When you merge or combine commits, write the whole message yourself. Never accept a message the host generates: it can list the original commits and add trailers.
 
 ### On GitHub
 
 - A squash merge left to GitHub's default message lists every commit and appends `Co-authored-by:` for each author other than the one merging. Through the API, always pass both `commit_title` and `commit_message` to `PUT /repos/{owner}/{repo}/pulls/{number}/merge`, with `commit_message` holding the body you wrote.
-- GitHub shows `hazylua@proton.me` commits as Yago's account, so commits authored that way need no co-author credit.
+- GitHub shows `hazylua@proton.me` commits as the hazylua account, so commits authored that way need no co-author credit.
 
 ## Writing instructions
 
