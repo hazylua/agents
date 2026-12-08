@@ -220,7 +220,14 @@ Needs React. Use D3's modular packages, starting with `d3-scale` and adding `d3-
 
 ### Styling
 
-Add it when the project needs utility classes or a design system.
+Add it when the project adopts a design system, or needs utility classes for one.
+
+The look comes from the project's design system and nothing else. Until the project adopts one, the app stays headless. Don't fill the gap with a third-party component kit or theme (shadcn/ui, Starwind, DaisyUI, MUI, Chakra and the like) or a custom font: each brings its own look, props and theme machinery, and the design system would have to undo them before it could come in.
+
+- Implement the design system's tokens and components in the project, as an adapter over the headless components. Keep its token names and roles; translate only their form (`color-bg` becomes `--color-bg` in CSS).
+- Record the design system version the project follows in a `DESIGN_SYSTEM_VERSION` file at its root: one line, `MAJOR.MINOR.PATCH`. Create it when the project adopts the system.
+- When the design system releases, read its changelog from the recorded version on, apply every breaking change, take what helps from the additions, then raise the recorded version. Never record a version you haven't fully applied.
+- Where the design system lacks a component, build it headless and report the gap to the design system instead of borrowing one from a kit.
 
 - Tailwind CSS v4 through `@tailwindcss/vite`, loading utilities only: no Preflight, no default theme. A design system supplies its own `@theme` as an adapter.
 - No component hardcodes Tailwind classes or depends on Tailwind in its API.
@@ -346,4 +353,4 @@ When a bucket wraps an outside system (a payment provider, a bank API), add its 
 - `pnpm verify` passes: Astro check, Oxlint, dependency-cruiser, Oxfmt and Vitest.
 - Rules are pure and unit-tested without mocks. With the Database module, store and flows have a few integration tests against a real Postgres.
 - With the Server module, every input boundary is parsed with Zod in its handler.
-- No styling was added to the default app unless the project adopted a design system.
+- No styling was added to the default app unless the project adopted a design system, and no third-party component kit was added at all. A project that adopted one has a current `DESIGN_SYSTEM_VERSION`.
