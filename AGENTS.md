@@ -37,6 +37,24 @@ Commit messages, pull request descriptions, tags, release notes and anything els
 - A squash merge left to GitHub's default message lists every commit and appends `Co-authored-by:` for each author other than the one merging. Through the API, always pass both `commit_title` and `commit_message` to `PUT /repos/{owner}/{repo}/pulls/{number}/merge`, with `commit_message` holding the body you wrote.
 - GitHub shows `hazylua@proton.me` commits as the hazylua account, so commits authored that way need no co-author credit.
 
+## New repositories
+
+Name the default branch of every new repository `main`, never `master`. Keeping one name across projects means scripts, CI triggers and instructions that mention the default branch work everywhere without a per-repository exception.
+
+- Create the branch as `main` from the first commit, so nothing has to be renamed later.
+- If a tool creates `master` anyway, rename it to `main` before pushing or opening any pull request.
+- This applies to new repositories only. Renaming an existing repository's default branch is a separate change: do it only when asked.
+
+### With git
+
+- Run `git init -b main` (or `git init --initial-branch=main`), or set `git config --global init.defaultBranch main` once so every `git init` uses it.
+- To fix a repository created on `master` before its first push: `git branch -m master main`.
+
+### On GitHub
+
+- Repositories created on GitHub use the default branch name in the account or organization settings (Settings > Repositories > Repository default branch). Check that it is `main` before creating a repository there.
+- When you push a local repository to a new empty GitHub repository, the first branch pushed becomes the default, so push `main` first.
+
 ## Writing instructions
 
 When you write a rule for agents, in this file or any other:
