@@ -10,6 +10,9 @@ inputs:
   ignore:
     description: Globs, one per line, of files whose comments aren't checked, such as generated or vendored code.
     default: ""
+  messages:
+    description: Globs, one per line, of the message files that hold user-facing text, checked against UI.md.
+    default: ""
   token:
     description: Token that can read the repository's pull requests, and edit them to delete the footer Claude Code cloud sessions append.
     default: ${{ github.token }}
@@ -23,3 +26,4 @@ runs:
         AUTHOR_EMAILS: ${{ inputs.author-emails }}
         PUBLIC_API: ${{ inputs.public-api }}
         IGNORE: ${{ inputs.ignore }}
+        MESSAGES: ${{ inputs.messages }}

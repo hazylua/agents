@@ -22,6 +22,7 @@ const root = join(dist, "agents"); // the path this repository owns on hazylua.d
 const KNOWN = [
   ["AGENTS.md", "Start here. How to write, code, write instructions, and publish."],
   ["ARCHITECTURE.md", "How to structure, write and test code."],
+  ["UI.md", "How interface text and behavior read. Read it for tasks that change what a user sees."],
   ["SOUL.md", "Who the agent is."],
   ["MEMORY.md", "What the agent remembers between tasks."],
 ];

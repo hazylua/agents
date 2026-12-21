@@ -13,6 +13,8 @@ Write like an engineer talking to a colleague: plain words, direct claims, concr
 - Use bullets and headers only when the content is a list or long enough to need navigation.
 - Same rules in Portuguese: no "vale ressaltar", "é importante destacar", "no cenário atual".
 
+Before writing anything a user sees or does in an interface, read [UI.md](UI.md).
+
 ## Code
 
 In code projects, follow [ARCHITECTURE.md](ARCHITECTURE.md) for how to structure, write and test code. The rules below still apply.

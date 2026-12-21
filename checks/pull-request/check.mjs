@@ -1,5 +1,6 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import { commentProblems } from "./comments.mjs";
+import { copyProblems } from "./copy.mjs";
 import { pullRequestProblems, withoutCloudFooter } from "./rules.mjs";
 
 const COMMENTS_APPROVED = "comments-approved";
@@ -80,6 +81,7 @@ const comments = commentProblems(files, {
   publicApi: list(process.env.PUBLIC_API),
   ignore: list(process.env.IGNORE),
 });
+const copy = copyProblems(files, list(process.env.MESSAGES));
 const commentsApproved = pullRequest.labels.some((label) => label.name === COMMENTS_APPROVED);
 
 const escape = (text) => text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
@@ -89,6 +91,10 @@ for (const p of comments.problems) {
   console.log(
     `::${level} file=${p.file},line=${p.line},endLine=${p.endLine},title=Comment::${escape(`Say this in code (a name, a type, a test) or delete it: "${p.text}"`)}`,
   );
+}
+
+for (const p of copy) {
+  console.log(`::error file=${p.file},line=${p.line},title=UI copy::${escape(`${p.fix} (UI.md)`)}`);
 }
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -105,11 +111,14 @@ if (comments.problems.length) {
     ...comments.problems.map((p) => `- \`${p.file}:${p.line}\` ${p.text}`),
   );
 }
+if (copy.length) {
+  lines.push("", `### UI copy: ${plural(copy.length, "problem")}`, "", ...copy.map((p) => `- \`${p.file}:${p.line}\` ${p.fix}`));
+}
 if (comments.skipped.length) {
   lines.push("", `Not checked, because GitHub sends no diff for them: ${comments.skipped.map((f) => `\`${f}\``).join(", ")}`);
 }
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);
 console.log(lines.join("\n"));
 
-const failed = housekeeping.length > 0 || (comments.problems.length > 0 && !commentsApproved);
+const failed = housekeeping.length > 0 || copy.length > 0 || (comments.problems.length > 0 && !commentsApproved);
 process.exit(failed ? 1 : 0);
