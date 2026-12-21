@@ -21,6 +21,14 @@ describe("commentProblems", () => {
     assert.equal(problems[0].endLine, 4);
   });
 
+  it("reads the :// of an address in page text as text", () => {
+    const files = [
+      added("index.html", '<a href="/">hazylua<span class="scheme">://</span></a>', "<p>Served at https://hazylua.dev/ and its mirror.</p>"),
+      added("Page.astro", "<p>See https://hazylua.dev/finances/ for the app.</p>", "<!-- the old banner -->"),
+    ];
+    assert.deepEqual(problemsIn(files), [{ file: "Page.astro", line: 2, endLine: 2, text: "the old banner" }]);
+  });
+
   it("allows a comment that links the outside constraint it explains", () => {
     const files = [
       added(
