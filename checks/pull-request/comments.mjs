@@ -98,7 +98,7 @@ function scanLine(text, syntax, state) {
       continue;
     }
     const line = syntax.line.find((start) => text.startsWith(start, i));
-    if (line && (line !== "#" || i === 0 || /\s/.test(text[i - 1]))) {
+    if (line && (line !== "#" || i === 0 || /\s/.test(text[i - 1])) && !(line === "//" && text[i - 1] === ":")) {
       const rest = text.slice(i);
       segments.push({ text: rest, doc: /^\/\/[/!]/.test(rest) && !rest.startsWith("////") });
       break;
