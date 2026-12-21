@@ -120,6 +120,17 @@ Every project supports multiple languages from the start. The default language i
 - Cover realistic edge cases: empty input, a single item, boundaries (zero, negative, max), missing optional data, duplicates, malformed input from outside. Skip states the types already make impossible.
 - Tests live with their bucket: next to the code, or in the same package of the test tree when the build expects that (Maven, Gradle). Test names state the behavior: `rejects invoice with negative total`.
 
+## Done means
+
+A change is done when you have evidence that it works, not when it compiles or when the tests you wrote pass.
+
+- **One verify command runs every check:** types, lint, format, boundaries and tests. CI runs the same command on every pull request. Run it before you hand a change over and fix what it reports. A project without one gets one.
+- **Run what you changed the way its users will:** call the endpoint, run the command, open the page and use it. Read the real result, not a log line saying it worked.
+- **Look at anything a person sees.** Check each changed screen at a phone width and a desktop width, in every theme the app has, and hand the screenshots over with the change.
+- **Say what you ran and what you saw** when you hand the change over. Name any check you couldn't run and why. A skipped check never counts as passed.
+
+For web projects, the commands and the browser checks are in "Done means" in the [web starter stack](stacks/web.md).
+
 ## Language notes
 
 Rust:
