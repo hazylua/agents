@@ -1,13 +1,18 @@
 import { appendFileSync, readFileSync } from "node:fs";
+import { commentProblems } from "./comments.mjs";
 import { pullRequestProblems } from "./rules.mjs";
+
+const COMMENTS_APPROVED = "comments-approved";
 
 const api = process.env.GITHUB_API_URL ?? "https://api.github.com";
 const repository = process.env.GITHUB_REPOSITORY;
 const token = process.env.GH_TOKEN;
-const authorEmails = (process.env.AUTHOR_EMAILS ?? "")
-  .split(",")
-  .map((email) => email.trim())
-  .filter(Boolean);
+const list = (value) =>
+  (value ?? "")
+    .split(/[\n,]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+const authorEmails = list(process.env.AUTHOR_EMAILS);
 if (!authorEmails.length) throw new Error("AUTHOR_EMAILS is empty: pass the owner's commit emails as author-emails.");
 
 const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
@@ -29,37 +34,61 @@ async function get(path) {
   return response.json();
 }
 
-// GitHub lists at most 250 commits of a pull request:
-// https://docs.github.com/en/rest/pulls/pulls#list-commits-on-a-pull-request
-async function listCommits() {
-  const commits = [];
-  for (let page = 1; page <= 3; page++) {
-    const batch = await get(`pulls/${number}/commits?per_page=100&page=${page}`);
-    commits.push(...batch);
+async function getPages(path, maxPages) {
+  const items = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const batch = await get(`${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`);
+    items.push(...batch);
     if (batch.length < 100) break;
   }
-  return commits;
+  return items;
 }
 
+// GitHub lists at most 250 commits and 3,000 files of a pull request:
+// https://docs.github.com/en/rest/pulls/pulls#list-commits-on-a-pull-request
 const pullRequest = await get(`pulls/${number}`);
-const commits = (await listCommits()).map((c) => ({
+const commits = (await getPages(`pulls/${number}/commits`, 3)).map((c) => ({
   sha: c.sha,
   message: c.commit.message,
   authorName: c.commit.author?.name ?? "",
   authorEmail: c.commit.author?.email ?? "",
 }));
+const files = await getPages(`pulls/${number}/files`, 30);
 
-const problems = pullRequestProblems({ body: pullRequest.body, commits, authorEmails });
+const housekeeping = pullRequestProblems({ body: pullRequest.body, commits, authorEmails });
+const comments = commentProblems(files, {
+  publicApi: list(process.env.PUBLIC_API),
+  ignore: list(process.env.IGNORE),
+});
+const commentsApproved = pullRequest.labels.some((label) => label.name === COMMENTS_APPROVED);
 
 const escape = (text) => text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
-for (const problem of problems) console.log(`::error title=Housekeeping::${escape(problem)}`);
-
-if (process.env.GITHUB_STEP_SUMMARY) {
-  const summary = problems.length
-    ? `### Housekeeping: ${problems.length} problem${problems.length === 1 ? "" : "s"}\n\n${problems.map((p) => `- ${p}`).join("\n")}\n`
-    : `### Housekeeping: the description and ${commits.length} commit${commits.length === 1 ? "" : "s"} pass\n`;
-  appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+for (const problem of housekeeping) console.log(`::error title=Housekeeping::${escape(problem)}`);
+const level = commentsApproved ? "warning" : "error";
+for (const p of comments.problems) {
+  console.log(
+    `::${level} file=${p.file},line=${p.line},endLine=${p.endLine},title=Comment::${escape(`Say this in code (a name, a type, a test) or delete it: "${p.text}"`)}`,
+  );
 }
 
-console.log(problems.length ? `${problems.length} problem(s) found.` : `Description and ${commits.length} commit(s) pass.`);
-process.exit(problems.length ? 1 : 0);
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+const lines = [`### Housekeeping: ${housekeeping.length ? plural(housekeeping.length, "problem") : "passes"}`];
+if (housekeeping.length) lines.push("", ...housekeeping.map((problem) => `- ${problem}`));
+const approval = commentsApproved ? `, allowed by the ${COMMENTS_APPROVED} label` : "";
+lines.push("", `### Comments: ${comments.problems.length ? `${plural(comments.problems.length, "added comment")}${approval}` : "passes"}`);
+if (comments.problems.length) {
+  lines.push(
+    "",
+    "A comment is allowed only for a license header, a constraint from outside the code with a link to it, a doc comment on the public API the workflow names, or a directive a tool reads. Say anything else in code, or in the commit message (ARCHITECTURE.md, Comments).",
+    "",
+    ...comments.problems.map((p) => `- \`${p.file}:${p.line}\` ${p.text}`),
+  );
+}
+if (comments.skipped.length) {
+  lines.push("", `Not checked, because GitHub sends no diff for them: ${comments.skipped.map((f) => `\`${f}\``).join(", ")}`);
+}
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);
+console.log(lines.join("\n"));
+
+const failed = housekeeping.length > 0 || (comments.problems.length > 0 && !commentsApproved);
+process.exit(failed ? 1 : 0);

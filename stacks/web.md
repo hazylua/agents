@@ -37,10 +37,9 @@ src/
 
 Modules add `actions/` and `middleware.ts` (Server), `tables.ts` and `store.ts` in buckets (Database), `.tsx` components in buckets (React), `e2e/` (Browser tests). Create a folder when its first file lands.
 
-Expected failures return a `Result`:
+Expected failures return a `Result`, defined in `src/shared/result.ts`:
 
 ```ts
-// src/shared/result.ts
 export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 ```
 
@@ -116,8 +115,9 @@ Add it when the project needs anything at request time: API endpoints, form hand
 - Environment variables use `astro:env`, not a parallel Zod schema.
 - Handlers (pages, Actions, endpoints, middleware) parse input, call one flow and format the output. They map result errors to `ActionError` codes or HTTP statuses.
 
+`astro.config.ts`:
+
 ```ts
-// astro.config.ts
 import node from "@astrojs/node";
 import { defineConfig } from "astro/config";
 
@@ -145,7 +145,7 @@ env: {
 },
 ```
 
-`drizzle.config.ts`:
+`drizzle.config.ts`, where the database URL is optional because `drizzle-kit generate` works without a database and only `migrate` needs it:
 
 ```ts
 import { existsSync } from "node:fs";
@@ -163,7 +163,6 @@ export default defineConfig({
   out: "./drizzle",
   casing: "snake_case",
   strict: true,
-  // generate works without a database; migrate needs DATABASE_URL.
   ...(url ? { dbCredentials: { url } } : {}),
 });
 ```
@@ -233,9 +232,9 @@ The look comes from the project's design system and nothing else. Until the proj
 - Tailwind CSS v4 through `@tailwindcss/vite`, loading utilities only: no Preflight, no default theme. A design system supplies its own `@theme` as an adapter.
 - No component hardcodes Tailwind classes or depends on Tailwind in its API.
 
+`src/app/tailwind.css`, imported once by the layout:
+
 ```css
-/* src/app/tailwind.css, imported once by the layout.
-   Utilities only: no Preflight, no default theme. A styling adapter brings its own @theme. */
 @import "tailwindcss/utilities.css" layer(utilities);
 ```
 
@@ -257,11 +256,9 @@ Add a test that guards the headless rule: with no CSS reset, `body` keeps its 8p
 
 `.dependency-cruiser.cjs` turns the bucket rules into errors. Copy it as is: the patterns for modules a project doesn't use match nothing, so they cost nothing and start working when the module is added. When a module brings a new framework package, add it to `FRAMEWORK_PACKAGES`.
 
-```js
-// Enforces the bucket rules from ARCHITECTURE.md.
-// A bucket is any folder directly under src/ except the Astro entry points
-// (pages/, actions/, middleware.ts) and app/, which wires buckets together.
+A bucket is any folder directly under `src/` except the Astro entry points (`pages/`, `actions/`, `middleware.ts`) and `app/`, which wires buckets together. The `comment` on each rule is the message dependency-cruiser prints when the rule fails.
 
+```js
 const ENTRY_POINTS = "^src/(app|pages|actions)/|^src/middleware\\.ts$";
 const DOMAIN_FILES = "^src/[^/]+/(types|rules)(\\.ts$|/)";
 const SERVER_ONLY = "^src/[^/]+/(store|flows|tables|actions)(\\.ts$|/)";

@@ -126,7 +126,7 @@ Rust:
 
 - A bucket is a module. Its `pub` items are the `index`; everything else stays private.
 - Data is structs and enums with data. Behavior is free functions or `impl` blocks on that data. Add a trait only when a second implementation exists (a test fake counts).
-- Expected failures are `Result` with an error enum per bucket. No `unwrap()` outside tests unless a comment says why it can't fail.
+- Expected failures are `Result` with an error enum per bucket. No `unwrap()` outside tests. Where a value can't be missing, use `expect` with the reason as its message, so the reason is in the code and in the panic.
 - Tauri commands are handlers: they parse input, call a flow and return. No logic in them.
 
 TypeScript and React:
@@ -146,7 +146,7 @@ C++ and Lua (game mods):
 
 - Stay within the task. Don't fix unrelated bugs, refactor, reformat or edit comments in code you weren't asked to touch. "Leave it cleaner than you found it" applies only to code you're already changing.
 - If you notice an unrelated bug, security issue or risky code, list it briefly at the end instead of fixing it.
-- Keep comments on the code you change accurate. A stale comment is part of your change.
+- A comment on code you change is part of your change: delete it unless "Comments" allows it, and keep the ones it allows accurate.
 - If the task can't be done cleanly without touching something outside its scope, make the smallest change that works and call it out.
 
 ## Existing code
@@ -155,8 +155,38 @@ C++ and Lua (game mods):
 - Don't restructure existing code toward these rules unless asked. If the codebase uses layered folders, MVVM or deep class hierarchies, mention the mismatch once and follow the existing style.
 - New projects and new self-contained modules follow this file in full.
 
-## Comments and docs
+## Comments
 
-- Comments explain why, not what. Don't narrate obvious code.
-- Docstrings describe behavior, inputs, outputs and failure cases. No sales pitch.
-- Commit messages follow "Housekeeping" in [AGENTS.md](AGENTS.md).
+Say it in code. A name, a type, a smaller function or a test carries what a comment would only describe, and it can't go stale or be copied into the next change as a pattern. Write a comment only for:
+
+- A license or copyright header.
+- A constraint from outside the code that the code can't show: a platform limit, a library or vendor quirk, a protocol or spec rule. Link where it's documented.
+- A doc comment on the public API of a package other projects import, saying what the code's users can't see from the signature: behavior, failure cases, units. A bucket's `index` inside an app isn't a public API.
+- A directive or note a tool reads or requires: a type pragma, a lint suppression with its reason, Rust's `// SAFETY:` on an `unsafe` block.
+
+Nothing else. That rules out:
+
+- Narration of what the code does, and doc comments that repeat a name or a type. `/** "YYYY-MM" */ month: string` becomes `month: YearMonth`.
+- Notes about the task, the fix, or what the code used to do. They go in the commit message.
+- Reasons for a design choice in your own code. Make the choice visible in the code, or pin it with a test whose name states it, and explain it in the commit message.
+- Justifications for a workaround. Fix the cause; when the cause is outside the code, it's a constraint, so link it.
+- Banners and section dividers, commented-out code, and TODOs. Finish the work, or say what's left in the pull request.
+
+A surprise in your own code is a design problem: rename, restructure or test until it isn't one.
+
+The pull request check (see "Housekeeping" in [AGENTS.md](AGENTS.md)) fails on comments a change adds outside this list. It takes a comment with a link for an outside constraint, so link the constraint itself, not a page that only sounds related. It doesn't check comments already in the code: delete those as you change the code around them, and leave the rest alone (see "Scope").
+
+### On GitHub
+
+- The workflow names the files that are a public API, where doc comments are allowed, and the files the check skips, such as generated or vendored code:
+
+```yaml
+      - uses: hazylua/agents/checks/pull-request@main
+        with:
+          public-api: |
+            packages/ui/src/**
+          ignore: |
+            src/generated/**
+```
+
+- Only the owner adds the `comments-approved` label to a pull request, which turns its comment errors into warnings. Agents never add it.
