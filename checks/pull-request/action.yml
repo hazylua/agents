@@ -1,0 +1,17 @@
+name: Pull request housekeeping
+description: Fails a pull request whose description or commits break the Housekeeping rules in AGENTS.md.
+inputs:
+  author-emails:
+    description: Comma-separated emails that commits may be authored with.
+    default: hazylua@proton.me,40061395+hazylua@users.noreply.github.com
+  token:
+    description: Token that can read the repository's pull requests.
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: node "$GITHUB_ACTION_PATH/check.mjs"
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        AUTHOR_EMAILS: ${{ inputs.author-emails }}
