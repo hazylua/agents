@@ -20,9 +20,10 @@ const root = join(dist, "agents"); // the path this repository owns on hazylua.d
 // What each file is for, in reading order. A markdown file in the repository root or stacks/ that isn't listed here is
 // still published, after these, so a new file is never left out; give it a line here to place and describe it.
 const KNOWN = [
-  ["AGENTS.md", "Start here. How to write, code, write instructions, and publish."],
+  ["AGENTS.md", "Start here. How to write, code, keep history clean and write instructions."],
   ["ARCHITECTURE.md", "How to structure, write and test code."],
   ["UI.md", "How interface text and behavior read. Read it for tasks that change what a user sees."],
+  ["PUBLISHING.md", "How a repository publishes on hazylua.dev. Read it for tasks that build or deploy a site."],
   ["SOUL.md", "Who the agent is."],
   ["MEMORY.md", "What the agent remembers between tasks."],
 ];
