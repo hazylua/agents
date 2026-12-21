@@ -21,6 +21,11 @@ describe("commentProblems", () => {
     assert.equal(problems[0].endLine, 4);
   });
 
+  it("doesn't take a note about !important for a /*! comment", () => {
+    const files = [added("a.css", "/* Autofill paints its own background,", "   !important wins over it. */", ":autofill { background: none !important; }")];
+    assert.equal(problemsIn(files).length, 1);
+  });
+
   it("reads the :// of an address in page text as text", () => {
     const files = [
       added("index.html", '<a href="/">hazylua<span class="scheme">://</span></a>', "<p>Served at https://hazylua.dev/ and its mirror.</p>"),

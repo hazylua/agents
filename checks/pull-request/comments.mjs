@@ -38,7 +38,7 @@ const DEFAULT_IGNORE = [
 const LINK = /https?:\/\/\S/;
 const LICENSE = /\bSPDX-License-Identifier\b|\bcopyright\b|\blicensed under\b/i;
 const DIRECTIVE =
-  /^(@|!|==\/?UserScript==|#__PURE__|<reference|SAFETY:|eslint|oxlint|biome-ignore|deno-lint-ignore|prettier-ignore|stylelint-|istanbul ignore|[cv]8 ignore|noqa|type:\s*ignore|pyright:|ruff:|fmt:|rustfmt::|-\*-)/i;
+  /^(@|!(?!important\b)|==\/?UserScript==|#__PURE__|<reference|SAFETY:|eslint|oxlint|biome-ignore|deno-lint-ignore|prettier-ignore|stylelint-|istanbul ignore|[cv]8 ignore|noqa|type:\s*ignore|pyright:|ruff:|fmt:|rustfmt::|-\*-)/i;
 
 export function syntaxOf(filename) {
   const extension = filename.split(".").pop()?.toLowerCase() ?? "";
