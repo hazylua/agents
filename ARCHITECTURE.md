@@ -155,8 +155,8 @@ C++ and Lua (game mods):
 - Don't restructure existing code toward these rules unless asked. If the codebase uses layered folders, MVVM or deep class hierarchies, mention the mismatch once and follow the existing style.
 - New projects and new self-contained modules follow this file in full.
 
-## Comments, docs, commits
+## Comments and docs
 
 - Comments explain why, not what. Don't narrate obvious code.
 - Docstrings describe behavior, inputs, outputs and failure cases. No sales pitch.
-- Commit messages: imperative mood, say what changed and why. "Fix null deref in invoice export when customer has no tax ID", not "Update code".
+- Commit messages follow "Housekeeping" in [AGENTS.md](AGENTS.md).
