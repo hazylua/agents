@@ -110,6 +110,7 @@ Every project supports multiple languages from the start. The default language i
 - `rules` and `flows` return data and error codes, not display text. Handlers and UI components translate at the edge, using the locale from the request or the user's settings.
 - Build messages with placeholders and plural rules (`{count} invoices overdue`), never by concatenating fragments; word order differs between languages. Format dates, numbers and currency with locale-aware APIs (`Intl`, `java.time.format`, `NumberFormat`).
 - Spring: `MessageSource`, with `messages.properties` holding the default language and `messages_pt_BR.properties` and so on for the others. Set `spring.messages.fallback-to-system-locale=false` so a server whose OS locale is Portuguese still falls back to the default file. TypeScript and React: i18next, unless the project already uses another library.
+- The words in the message files follow [UI.md](UI.md).
 - Logs, exception messages meant for developers, and code stay untranslated.
 - Don't retrofit i18n into an existing project that lacks it unless asked; mention the gap once (see "Existing code").
 
