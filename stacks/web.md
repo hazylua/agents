@@ -348,7 +348,10 @@ When a bucket wraps an outside system (a payment provider, a bank API), add its 
 
 ## Done means
 
+The general rule is "Done means" in [ARCHITECTURE.md](../ARCHITECTURE.md). For this stack:
+
 - `pnpm verify` passes: Astro check, Oxlint, dependency-cruiser, Oxfmt and Vitest.
 - Rules are pure and unit-tested without mocks. With the Database module, store and flows have a few integration tests against a real Postgres.
 - With the Server module, every input boundary is parsed with Zod in its handler.
+- With the Browser tests module, `pnpm test:e2e` passes against the production build, and each changed page was opened and looked at, not only tested.
 - No styling was added to the default app unless the project adopted a design system, and no third-party component kit was added at all. A project that adopted one has a current `DESIGN_SYSTEM_VERSION`.

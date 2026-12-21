@@ -11,7 +11,7 @@ inputs:
     description: Globs, one per line, of files whose comments aren't checked, such as generated or vendored code.
     default: ""
   token:
-    description: Token that can read the repository's pull requests.
+    description: Token that can read the repository's pull requests, and edit them to delete the footer Claude Code cloud sessions append.
     default: ${{ github.token }}
 runs:
   using: composite
