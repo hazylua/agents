@@ -1,6 +1,6 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import { commentProblems } from "./comments.mjs";
-import { pullRequestProblems } from "./rules.mjs";
+import { pullRequestProblems, withoutCloudFooter } from "./rules.mjs";
 
 const COMMENTS_APPROVED = "comments-approved";
 
@@ -22,14 +22,20 @@ if (!number) {
   process.exit(0);
 }
 
-async function get(path) {
-  const response = await fetch(`${api}/repos/${repository}/${path}`, {
+function request(path, init = {}) {
+  return fetch(`${api}/repos/${repository}/${path}`, {
+    ...init,
     headers: {
       accept: "application/vnd.github+json",
       authorization: `Bearer ${token}`,
+      "content-type": "application/json",
       "x-github-api-version": "2022-11-28",
     },
   });
+}
+
+async function get(path) {
+  const response = await request(path);
   if (!response.ok) throw new Error(`GET ${path}: ${response.status} ${await response.text()}`);
   return response.json();
 }
@@ -47,6 +53,20 @@ async function getPages(path, maxPages) {
 // GitHub lists at most 250 commits and 3,000 files of a pull request:
 // https://docs.github.com/en/rest/pulls/pulls#list-commits-on-a-pull-request
 const pullRequest = await get(`pulls/${number}`);
+let body = pullRequest.body ?? "";
+const notes = [];
+const cleaned = withoutCloudFooter(body);
+if (cleaned !== null) {
+  const response = await request(`pulls/${number}`, { method: "PATCH", body: JSON.stringify({ body: cleaned }) });
+  if (response.ok) {
+    body = cleaned;
+    notes.push("Deleted the footer that Claude Code cloud sessions append to the description.");
+  } else {
+    const warning = `Couldn't delete the footer that Claude Code cloud sessions append (${response.status}). Give the workflow \`pull-requests: write\` so the check can delete it.`;
+    console.log(`::warning title=Housekeeping::${warning}`);
+    notes.push(warning);
+  }
+}
 const commits = (await getPages(`pulls/${number}/commits`, 3)).map((c) => ({
   sha: c.sha,
   message: c.commit.message,
@@ -55,7 +75,7 @@ const commits = (await getPages(`pulls/${number}/commits`, 3)).map((c) => ({
 }));
 const files = await getPages(`pulls/${number}/files`, 30);
 
-const housekeeping = pullRequestProblems({ body: pullRequest.body, commits, authorEmails });
+const housekeeping = pullRequestProblems({ body, commits, authorEmails });
 const comments = commentProblems(files, {
   publicApi: list(process.env.PUBLIC_API),
   ignore: list(process.env.IGNORE),
@@ -74,6 +94,7 @@ for (const p of comments.problems) {
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 const lines = [`### Housekeeping: ${housekeeping.length ? plural(housekeeping.length, "problem") : "passes"}`];
 if (housekeeping.length) lines.push("", ...housekeeping.map((problem) => `- ${problem}`));
+if (notes.length) lines.push("", ...notes);
 const approval = commentsApproved ? `, allowed by the ${COMMENTS_APPROVED} label` : "";
 lines.push("", `### Comments: ${comments.problems.length ? `${plural(comments.problems.length, "added comment")}${approval}` : "passes"}`);
 if (comments.problems.length) {
