@@ -1,9 +1,15 @@
-name: Pull request housekeeping
-description: Fails a pull request whose description or commits break the Housekeeping rules in AGENTS.md.
+name: Pull request checks
+description: Fails a pull request that breaks the Housekeeping rules in AGENTS.md or adds comments that ARCHITECTURE.md doesn't allow.
 inputs:
   author-emails:
     description: Comma-separated emails that commits may be authored with.
     default: hazylua@proton.me,40061395+hazylua@users.noreply.github.com
+  public-api:
+    description: Globs, one per line, of files that are a package's public API, where doc comments are allowed.
+    default: ""
+  ignore:
+    description: Globs, one per line, of files whose comments aren't checked, such as generated or vendored code.
+    default: ""
   token:
     description: Token that can read the repository's pull requests.
     default: ${{ github.token }}
@@ -15,3 +21,5 @@ runs:
       env:
         GH_TOKEN: ${{ inputs.token }}
         AUTHOR_EMAILS: ${{ inputs.author-emails }}
+        PUBLIC_API: ${{ inputs.public-api }}
+        IGNORE: ${{ inputs.ignore }}
