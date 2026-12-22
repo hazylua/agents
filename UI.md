@@ -4,14 +4,17 @@ Read this before writing anything a user sees or does in an interface: labels, b
 
 ## Copy
 
-Every string says something the screen doesn't already show. If the user would lose nothing without a string, cut it.
+Every string says something that neither the screen nor the words before it already say. If nothing would be lost without a string, or without part of one, cut it.
 
+- State a fact once and stop. Don't add what follows from it: "Settings applied but not saved", not "Settings applied but not saved, so they end with this session".
+- Describe what the software did, is doing or will do. Don't talk to the reader: no reassurance ("Your settings haven't changed"), no reasons for the software's behavior, and no "you" or "your" where "the" works.
 - Most sections need no description. When one does, it's a noun phrase: "Accounts this report includes", not "Here you can choose which accounts…".
 - Don't restate the controls ("Use the button below to save") or describe how the backend works ("Your changes are stored in the database and synced every minute").
-- An instruction is one imperative sentence, with its constraints as modifiers: "Paste the API key from your provider's dashboard." No qualifier clause tacked on at the end, and no permissive phrasing such as "a name is enough".
-- A field's state goes in its label: "Email (optional)". Help text under a field only gives the format, where to find the value, or what it's used for.
+- An instruction is one imperative sentence, with its constraints as modifiers: "Paste the API key from the provider's dashboard." No qualifier clause tacked on at the end, and no permissive phrasing such as "a name is enough".
+- A field's state goes in its label: "Email (optional)". Help text under a field only gives the format, where to find the value, or what it's used for. A field that can stay empty shows the value it then takes, without how that value was worked out: "Default: 8 GB", not "Leave empty for 8 GB, twice the estimate".
 - Buttons and menu items name the action with a verb and its object: "Revoke key", "Export CSV". Not "OK", "Submit" or "Yes".
-- An error says what happened and what to do next: "That key was revoked. Create a new one in Settings." No apology, no "Oops", and never "Something went wrong" on its own.
+- An error says what failed, then the cause: "The clip wasn't exported: the buffer is busy." Add a next step only when the cause doesn't already imply it: "That key was revoked. Create a new one in Settings." needs one, "The game's window isn't open" doesn't. "Try again" is for causes that pass on their own. No apology, no "Oops", and never "Something went wrong" on its own.
+- A status names the current condition, not what will end it: "Paused while minimised", not "Paused until the window is back".
 - Confirmation is quiet: "Saved", not "Successfully saved!". No exclamation marks or emoji.
 - Labels, buttons and headings use sentence case.
 
@@ -19,7 +22,7 @@ Every string says something the screen doesn't already show. If the user would l
 
 - Every field has a visible label outside it. A placeholder isn't a label: it's gone once the user types.
 - Show an action's result where it happened: the row updates, the button changes state. A toast is only for a result the screen can't show.
-- A reversible action runs at once and offers undo. Ask for confirmation only before an action that can't be undone, and name what will be lost: "Delete 3 transactions? This can't be undone.", with the buttons "Delete" and "Cancel".
+- A reversible action runs at once and offers undo. Ask for confirmation only before an action that can't be undone, and say what going ahead will do and what will be lost: "Choosing another program will delete 1:10 of the recording." The buttons name the action and "Cancel".
 - A control that can't be used says why, next to it. Prefer leaving it enabled and explaining the problem when it's used.
 
 ## Checks
