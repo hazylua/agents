@@ -7,7 +7,7 @@ const BEFORE_EXPRESSION = new Set("return typeof case in of delete void throw ne
 const IDENTIFIER = /[\p{L}\p{N}_$]/u;
 const CLOSER = { "(": ")", "[": "]", "{": "}" };
 
-const newFrame = (open, call = "", outer = null) => ({ open, call, outer, key: "", ternaries: 0 });
+const newFrame = (open, call = "", outer = null) => ({ open, call, outer, key: "", isKeyQuoted: false, ternaries: 0 });
 
 function callsAround(frame) {
   const calls = [];
@@ -120,7 +120,7 @@ function scanner(source, { jsx = false, rust = false } = {}) {
   }
 
   function emitString(text, start, end, frame, offsets) {
-    emit({ kind: "string", name: frame.key, calls: callsAround(frame), text, start, end, offsets });
+    emit({ kind: "string", name: frame.key, isNameQuoted: frame.isKeyQuoted, calls: callsAround(frame), text, start, end, offsets });
   }
 
   function readCode(from, until, outerFrame = null) {
@@ -261,9 +261,13 @@ function scanner(source, { jsx = false, rust = false } = {}) {
       }
       if (char === "?" && !rust && !/^\?\s*[:,)]/.test(source.slice(i, i + 4))) frame.ternaries++;
       else if (char === ":" && frame.ternaries) frame.ternaries--;
-      else if (char === ":" || char === "=") frame.key = chain;
+      else if (char === ":" || char === "=") {
+        frame.key = chain;
+        frame.isKeyQuoted = previous === "key";
+      }
       else if (char === "," || char === ";") {
         frame.key = frame.open === "(" || frame.open === "[" ? (frame.outer?.key ?? "") : "";
+        frame.isKeyQuoted = false;
         frame.ternaries = 0;
         if (char === ";" && frame.open !== "(") isTestCode = isTestCode && Boolean(frame.wasTest);
       }

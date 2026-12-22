@@ -26,6 +26,7 @@ const TEXT_CALLS = new Set("alert confirm prompt createTextNode setStatus label 
 const DEVELOPER_CALL =
   /(?:^|\.)(?:\w*Error|(?:console|log|logger|tracing)\.\w+|(?:debug|info|warn|error|trace|panic|anyhow|bail|ensure|unreachable|todo|unimplemented|assert\w*|debug_assert\w*|e?println?|writeln)!|context|with_context|describe|expect|expect_err|querySelector(?:All)?|closest|matches|prepare)$/;
 const SQL = /^(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|WITH|PRAGMA|BEGIN)\b/;
+const MESSAGE_KEY = /^[\w-]+(?:\.[\w-]+)+$/;
 const HAS_WORD = /\p{L}{2,}/u;
 const LOWERCASE_WORD = /(?:^|[\s(])\p{Ll}[\p{Ll}'’]+(?=[\s.,:;!?…)]|$)/u;
 const STYLE_RULE = /\{[^{}]*:[^{}]*;[^{}]*\}/;
@@ -46,6 +47,7 @@ function isText(literal, text) {
   if (!HAS_WORD.test(text) || STYLE_RULE.test(text) || FILE_OR_HOST.test(text)) return false;
   if (literal.kind === "text") return true;
   if (literal.calls.some((call) => DEVELOPER_CALL.test(call))) return false;
+  if (literal.isNameQuoted && MESSAGE_KEY.test(literal.name)) return false;
   const name = literal.name.split(".").pop();
   if (CODE_NAMES.has(name)) return false;
   const isCapitalized = /^["'“(]?\p{Lu}(?!\p{Lu}+(?:_|$))/u.test(text);

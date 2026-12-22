@@ -88,6 +88,14 @@ describe("hardCodedText", () => {
     );
   });
 
+  it("accepts a copy of a message file, but not an assignment to a property", () => {
+    assert.deepEqual(texts("a.js", 'const MESSAGES = { "en": { "list.empty": "No saved reports" } };'), []);
+    assert.deepEqual(texts("a.js", 'list.empty = "No saved reports";', 'const labels = { "empty": "No saved reports" };'), [
+      "No saved reports",
+      "No saved reports",
+    ]);
+  });
+
   it("accepts logs, developer errors and Rust's inline tests", () => {
     assert.deepEqual(texts("a.ts", 'console.log("Read the file");', 'throw new TypeError(`Expected one row, got ${n}`);'), []);
     assert.deepEqual(
