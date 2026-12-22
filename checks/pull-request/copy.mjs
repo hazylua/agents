@@ -1,4 +1,5 @@
 import { globToRegExp } from "./comments.mjs";
+import { addedLines } from "./patch.mjs";
 
 const BANNED = [
   [/\bsuccessfully\b/i, 'Drop "successfully": "Saved", not "Successfully saved".'],
@@ -10,22 +11,6 @@ const BANNED = [
   [/\bE-mail\b/i, 'Write "email".'],
   [/!["'`],?\s*$/, "Drop the exclamation mark."],
 ];
-
-function addedLines(patch) {
-  const lines = [];
-  let lineNumber = 0;
-  for (const row of patch.split("\n")) {
-    const hunk = row.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
-    if (hunk) {
-      lineNumber = Number(hunk[1]);
-      continue;
-    }
-    if (row.startsWith("-") || row.startsWith("\\")) continue;
-    if (row.startsWith("+")) lines.push({ line: lineNumber, text: row.slice(1) });
-    lineNumber++;
-  }
-  return lines;
-}
 
 export function copyProblems(files, messageGlobs) {
   if (!messageGlobs.length) return [];

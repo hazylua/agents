@@ -1,5 +1,5 @@
 name: Pull request checks
-description: Fails a pull request that breaks the Housekeeping rules in AGENTS.md or adds comments that ARCHITECTURE.md doesn't allow.
+description: Fails a pull request that breaks the Housekeeping rules in AGENTS.md or adds comments or hard-coded interface text that ARCHITECTURE.md doesn't allow.
 inputs:
   author-emails:
     description: Comma-separated emails that commits may be authored with.
@@ -8,10 +8,10 @@ inputs:
     description: Globs, one per line, of files that are a package's public API, where doc comments are allowed.
     default: ""
   ignore:
-    description: Globs, one per line, of files whose comments aren't checked, such as generated or vendored code.
+    description: Globs, one per line, of files whose comments and text aren't checked, such as generated or vendored code.
     default: ""
   messages:
-    description: Globs, one per line, of the message files that hold user-facing text, checked against UI.md.
+    description: Globs, one per line, of the message files that hold user-facing text, checked against UI.md. Text added to any other file fails.
     default: ""
   token:
     description: Token that can read the repository's pull requests, and edit them to delete the footer Claude Code cloud sessions append.

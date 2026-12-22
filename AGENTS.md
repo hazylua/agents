@@ -33,7 +33,7 @@ Commit messages, pull request descriptions, tags, release notes and anything els
 - Author commits as the repository's owner, hazylua <hazylua@proton.me>, not as the agent or tool that wrote them. Set the name and email in the repository's git config before the first commit. Hosts credit every other commit author when they combine commits, which adds a trailer.
 - When you merge or combine commits, write the whole message yourself. Never accept a message the host generates: it can list the original commits and add trailers.
 
-A check on every pull request enforces these rules, along with "Comments" in [ARCHITECTURE.md](ARCHITECTURE.md). It fails when the description or a commit message has a trailer, a tool footer or a link to a chat, session or the tool, or when a commit's author isn't the owner, and it runs again when the description is edited. Never merge while it fails. Fix the description or the commits; don't work around the check.
+A check on every pull request enforces these rules, along with "Comments" and "Internationalization" in [ARCHITECTURE.md](ARCHITECTURE.md). It fails when the description or a commit message has a trailer, a tool footer or a link to a chat, session or the tool, or when a commit's author isn't the owner, and it runs again when the description is edited. Never merge while it fails. Fix the description or the commits; don't work around the check.
 
 To fix the author of commits already on a branch, set the name and email in git config, rewrite the branch with `git rebase --exec 'git commit --amend --no-edit --reset-author' <base>`, and force-push it.
 

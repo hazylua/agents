@@ -26,7 +26,7 @@ const EXTENSION_SYNTAX = {
   lua: "lua",
 };
 
-const DEFAULT_IGNORE = [
+export const DEFAULT_IGNORE = [
   "**/vendor/**",
   "**/node_modules/**",
   "**/dist/**",
@@ -62,7 +62,7 @@ export function globToRegExp(glob) {
   return new RegExp(`^${pattern}$`);
 }
 
-const matchesAny = (path, globs) => globs.some((glob) => globToRegExp(glob).test(path));
+export const matchesAny = (path, globs) => globs.some((glob) => globToRegExp(glob).test(path));
 
 function scanLine(text, syntax, state) {
   const segments = [];
