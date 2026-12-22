@@ -96,6 +96,21 @@ describe("hardCodedText", () => {
     ]);
   });
 
+  it("reads past comments between a JSX element's attributes", () => {
+    const element = [
+      "const mark = (",
+      "  <rect",
+      "    // An SVG mark can't be an <img>, so it has a role.",
+      "    /* It's drawn > once */",
+      "    data-hit",
+      '    aria-label="Total"',
+      "    onPointerEnter={() => show(mark)}",
+      "  />",
+      ");",
+    ];
+    assert.deepEqual(texts("a.tsx", ...element), ["Total"]);
+  });
+
   it("accepts logs, developer errors and Rust's inline tests", () => {
     assert.deepEqual(texts("a.ts", 'console.log("Read the file");', 'throw new TypeError(`Expected one row, got ${n}`);'), []);
     assert.deepEqual(

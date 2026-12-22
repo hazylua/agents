@@ -290,6 +290,10 @@ function scanner(source, { jsx = false, rust = false } = {}) {
         i = skipTo("*/", i);
         continue;
       }
+      if (braces && source.startsWith("//", i)) {
+        i = skipTo("\n", i);
+        continue;
+      }
       if (braces && char === "{") {
         i = readCode(i + 1, "}", newFrame("(", "", frame));
         continue;
