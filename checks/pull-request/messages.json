@@ -1,0 +1,5 @@
+{
+  "hardCoded.annotation": "Move this to a message file and use its key: \"{text}\"",
+  "hardCoded.title": "Hard-coded text",
+  "hardCoded.rule": "Interface text lives in message files, looked up by key (ARCHITECTURE.md, Internationalization). The workflow's `messages` input names those files."
+}

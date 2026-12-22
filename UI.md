@@ -6,7 +6,7 @@ Read this before writing anything a user sees or does in an interface: labels, b
 
 Every string says something that neither the screen nor the words before it already say. If nothing would be lost without a string, or without part of one, cut it.
 
-- State a fact once and stop. Don't add what the reader can work out from it: "Settings applied but not saved", not "Settings applied but not saved, so they end with this session". A consequence they can't work out stays: "Synced visits are deleted from this browser".
+- State a fact once and stop. Don't add what the reader can work out from it: "Settings applied but not saved", not "Settings applied but not saved, so they end with this session". Keep a consequence they can't work out only when it's a change: "Synced visits are deleted from this browser". Say what an action affects, never what it leaves alone: "from this browser", not "A backend's copy stays".
 - Describe what the software did, is doing or will do. Don't talk to the reader: no reassurance ("Your settings haven't changed") and no defending how the software works. Write "you" or "your" only to tell the reader's things from someone else's.
 - An empty state or a dialog title is a statement that names the state or the action: "No clips", "New workspace", "Delete all visits". Not a question, and not how the state fills up ("Clips you save are listed here").
 - Most sections need no description. To test one, read the heading and the controls without it and name a specific mistake someone would make. If there is none, cut it. If there is, try a clearer heading first. A description that stays is a noun phrase: "Accounts this report includes", not "Here you can choose which accounts…".
@@ -23,12 +23,16 @@ Every string says something that neither the screen nor the words before it alre
 
 - Every field has a visible label outside it. A placeholder isn't a label: it's gone once the user types.
 - Show an action's result where it happened: the row updates, the button changes state. A toast is only for a result the screen can't show.
-- A reversible action runs at once and offers undo. Ask for confirmation only before an action that can't be undone, and say what going ahead will do and what will be lost: "Choosing another program will delete 1:10 of the recording." Each button names what it does, and the one that backs out is "Cancel".
+- A reversible action runs at once and offers undo. Ask for confirmation only before an action that can't be undone, and say what going ahead will delete, how much and from where: "This will permanently delete 4,210 visits from this browser." Each button names what it does, and the one that backs out is "Cancel".
 - A control that can't be used says why, next to it. Prefer leaving it enabled and explaining the problem when it's used.
 
 ## Checks
 
-The pull request check (see "Housekeeping" in [AGENTS.md](AGENTS.md)) reads the lines a change adds to user-facing message files and fails on phrases this file bans: "successfully", "Oops", "Something went wrong", "click here", "is enough", "simply", "E-mail", and a message ending in "!". Everything else here is judgment: read the strings on each screen you changed, in place, before handing it over (see "Done means" in [ARCHITECTURE.md](ARCHITECTURE.md)).
+The pull request check (see "Housekeeping" in [AGENTS.md](AGENTS.md)) reads the lines a change adds. In the message files it fails on phrases this file bans: "successfully", "Oops", "Something went wrong", "click here", "is enough", "simply", "E-mail", and a message ending in "!". Everything else here is judgment: read the strings on each screen you changed, in place, before handing it over (see "Done means" in [ARCHITECTURE.md](ARCHITECTURE.md)).
+
+In every other TypeScript, JavaScript, Astro, HTML and Rust file it fails on interface text: text between tags, attributes and properties such as `title` and `aria-label`, and strings that read as a sentence. Move the text to a message file and use its key. The check skips tests, logs and error constructors, `code` and `kbd` elements, and elements marked `translate="no"`, such as a wordmark. It also accepts strings stored under a quoted message key (`"list.empty": "No clips"`), for a file that has to carry a copy of its messages. Generate that copy from the message file; don't write it by hand. The check can miss a single word passed as a plain string ("Paused"), so passing doesn't show that every string has a key.
+
+List a source file as a message file only when the page is its own content, such as a personal home page. Never list one to get past the check.
 
 ### On GitHub
 
@@ -40,3 +44,5 @@ The workflow names the message files:
           messages: |
             src/**/locales/*.json
 ```
+
+When the check takes a string for interface text and it isn't, the owner can add the `text-approved` label. Don't add it yourself.

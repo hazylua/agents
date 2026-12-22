@@ -18,6 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./checks/pull-request
+        with:
+          messages: |
+            checks/pull-request/messages.json
 
   test-checks:
     if: github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'synchronize'
