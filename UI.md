@@ -4,27 +4,46 @@ Read this before writing anything a user sees or does in an interface: labels, b
 
 ## Copy
 
-Every string says something that neither the screen nor the words before it already say. If nothing would be lost without a string, or without part of one, cut it.
+People read a screen while they're busy with something. Before you write a string, name what they're doing there: picking a version, fixing a field, waiting for an export. Keep the string only if it changes what they do or choose next. Otherwise leave the space empty, even if the string is true.
 
-- State a fact once and stop. Don't add what the reader can work out from it: "Settings applied but not saved", not "Settings applied but not saved, so they end with this session". Keep a consequence they can't work out only when it's a change: "Synced visits are deleted from this browser". Say what an action affects, never what it leaves alone: "from this browser", not "A backend's copy stays".
-- Describe what the software did, is doing or will do. Don't talk to the reader: no reassurance ("Your settings haven't changed") and no defending how the software works. Write "you" or "your" only to tell the reader's things from someone else's.
-- An empty state or a dialog title is a statement that names the state or the action: "No clips", "New workspace", "Delete all visits". Not a question, and not how the state fills up ("Clips you save are listed here").
-- Most sections need no description. To test one, read the heading and the controls without it and name a specific mistake someone would make. If there is none, cut it. If there is, try a clearer heading first. A description that stays is a noun phrase: "Accounts this report includes", not "Here you can choose which accounts…".
-- A link or a list entry is the name of what it opens: "Palette generator", not "Palette generator, with a JSON API and an MCP server". What it does is on the page it opens. An overview page says what the thing is in one noun phrase and stops.
-- Don't restate the controls ("Use the button below to save") or explain how the software, its files or the page itself is put together: "Your changes are stored in the database and synced every minute", "A version's folder never changes", "This page uses nothing else". When someone has to know how it works to set it up, link a guide named for the task: "How to configure", "Guide for setting up a provider".
-- An instruction is one imperative sentence, with its constraints as modifiers: "Paste the API key from the provider's dashboard." No qualifier clause tacked on at the end, and no permissive phrasing such as "a name is enough".
-- A field's state goes in its label: "Email (optional)". Help text under a field only gives the format, where to find the value, or what it's used for. A field that can stay empty shows the value it then takes, without how that value was worked out: "Default: 8 GB", not "Leave empty for 8 GB, twice the estimate".
-- Buttons and menu items name the action with a verb and its object: "Revoke key", "Export CSV". Not "OK", "Submit" or "Yes".
-- An error says what failed, then the cause in words the reader knows, not a code: "Can't apply settings: the game's window isn't open." Add a next step only when the cause doesn't already imply it: "That key was revoked. Create a new one in Settings." When the cause passes on its own, the next step is "Try again": "The clip wasn't exported: the buffer is busy. Try again." No apology, no "Oops", and never "Something went wrong" on its own.
-- A status names the current condition, with its cause when there is one, not what will end it: "Paused while minimised", not "Paused" or "Paused until the window is back".
-- Confirmation is quiet: "Saved", not "Successfully saved!". No exclamation marks or emoji.
-- Labels, buttons and headings use sentence case.
+### How it sounds
+
+Say it out loud to someone looking at the screen with you. If it sounds like a definition, a law or a slogan, write it the way you'd say it. Three things give it away:
+
+- **It explains how a kind of thing works**, when the reader only cares about the one in front of them. Say what this one does or what this click will do.
+- **It lines up flat facts** and leaves the reader to connect them. Connect them yourself, in one sentence with "if", "until" or "because".
+- **It keeps going after the point is made**, with a line that's there for effect or one the reader could finish alone. "Settings applied but not saved" doesn't need "so they end with this session".
+
+| Not this | This |
+| --- | --- |
+| A folder named by a version never changes. The folder above it holds the current release. | Two links, "Latest release" and "Version 2.1". If someone could still pick wrong: "Use a version's folder if you don't want updates." |
+| An air fryer heats food. It always has a basket and a dial. The dial sets the temperature. | Open the basket and turn the dial to the temperature you want. |
+| Drafts are private. Publishing makes a page public. | Only you can see this page until you publish it. |
+
+Don't turn everything into a command. Use one when there's something to do, and just say it when there's a limit or a consequence to know about. "You" is fine wherever you'd say it out loud, but don't reassure ("Don't worry, nothing was lost") or explain why the software works the way it does.
+
+Place decides too. Next to an Archive button, "Archived invoices still count in the yearly total" is worth knowing before the click. Under a page title it's narration.
+
+Leave a line that already works. Wording you'd have picked differently isn't a reason to change it.
+
+### What goes where
+
+- **Titles and empty states** name the thing, the action or the state: "New workspace", "No invoices". Not a question, and not how the list fills up.
+- **Links and list entries** are the name of what they open: "Invoice template", not "Invoice template, with every field filled in".
+- **A description** is rarely needed. Read the heading and the controls without it. If you can't name a mistake someone would make, cut it. If you can, try a clearer heading first.
+- **How it works inside** stays out, and so does how the page is put together. If setup needs it, link a guide: "How to set up a provider".
+- **Fields** carry their state in the label: "Email (optional)". Help text gives the format, where to find the value or what it's for. A field that can stay empty shows what it falls back to: "Default: 30 days".
+- **Buttons** are a verb and its object: "Revoke key", not "OK" or "Yes".
+- **Errors** say what failed, then why, in words the reader knows: "The invoice wasn't sent: that address doesn't exist." Stop there: they know what "wasn't sent" or "not saved" means for them. Add a next step only when the cause doesn't make it obvious, or "Try again" when waiting is enough.
+- **Statuses** say what's going on now and why: "Paused while offline", not what will end it.
+- **Confirmations** are quiet: "Saved". No "successfully", exclamation marks, emoji, apologies or "Oops".
+- Use sentence case.
 
 ## Behavior
 
 - Every field has a visible label outside it. A placeholder isn't a label: it's gone once the user types.
 - Show an action's result where it happened: the row updates, the button changes state. A toast is only for a result the screen can't show.
-- A reversible action runs at once and offers undo. Ask for confirmation only before an action that can't be undone, and say what going ahead will delete, how much and from where: "This will permanently delete 4,210 visits from this browser." Each button names what it does, and the one that backs out is "Cancel".
+- A reversible action runs at once and offers undo. Ask for confirmation only before an action that can't be undone, and say what it will delete, how much and from where: "This will permanently delete 48 photos from this phone." Naming the place is enough: leave out what stays, where else there's a copy and what the buttons already offer. Each button names what it does, and the one that backs out is "Cancel".
 - A control that can't be used says why, next to it. Prefer leaving it enabled and explaining the problem when it's used.
 
 ## Checks
