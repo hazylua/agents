@@ -6,6 +6,8 @@ Read this before writing anything a user sees or does in an interface: labels, b
 
 People read a screen while they're busy with something. Before you write a string, name what they're doing there: picking a version, fixing a field, waiting for an export. Keep the string only if it changes what they do or choose next. Otherwise leave the space empty, even if the string is true.
 
+Then look at the rest of the screen. If it already shows what the string says, drop the string: the new row is in the table, the list is visibly sorted by date, the total is in the last row. If it doesn't, try showing it before you explain it. A last row that says "4 more shops" with their total beats a note that the table is cut off, and an export option that shows the length of the file it would make doesn't need a sentence about rounding. If showing it takes more than a small change to the screen, suggest that when you hand the work over.
+
 ### How it sounds
 
 Say it out loud to someone looking at the screen with you. If it sounds like a definition, a law or a slogan, write it the way you'd say it. Three things give it away:
@@ -34,7 +36,7 @@ Leave a line that already works. Wording you'd have picked differently isn't a r
 - **How it works inside** stays out, and so does how the page is put together. If setup needs it, link a guide: "How to set up a provider".
 - **Fields** carry their state in the label: "Email (optional)". Help text gives the format, where to find the value or what it's for. A field that can stay empty shows what it falls back to: "Default: 30 days".
 - **Buttons** are a verb and its object: "Revoke key", not "OK" or "Yes".
-- **Errors** say what failed, then why, in words the reader knows: "The invoice wasn't sent: that address doesn't exist." Stop there: they know what "wasn't sent" or "not saved" means for them. Add a next step only when the cause doesn't make it obvious, or "Try again" when waiting is enough.
+- **Errors** say what failed, then why, in words the reader knows: "The invoice wasn't sent: that address doesn't exist." Leave out what that means for them, because they know what "wasn't sent" is. Add a next step only when the cause doesn't make it obvious, or "Try again" when waiting is enough. When all you have from a server is a status code, give the code, "HTTP 503", instead of a guess such as "the service isn't available right now". When different causes end in the same failure, give each its own text. If you don't know the cause, say only what failed. An error under a field can just say what the field accepts: "Enter a whole number from 1 to 30."
 - **Statuses** say what's going on now and why: "Paused while offline", not what will end it.
 - **Confirmations** are quiet: "Saved". No "successfully", exclamation marks, emoji, apologies or "Oops".
 - Use sentence case.
