@@ -48,7 +48,9 @@ Leave a line that already works. Wording you'd have picked differently isn't a r
 
 ## Checks
 
-The pull request check (see "Housekeeping" in [AGENTS.md](AGENTS.md)) reads the lines a change adds. In the message files it fails on phrases this file bans: "successfully", "Oops", "Something went wrong", "click here", "is enough", "simply", "E-mail", and a message ending in "!". Everything else here is judgment: read the strings on each screen you changed, in place, before handing it over (see "Done means" in [ARCHITECTURE.md](ARCHITECTURE.md)).
+The pull request check (see "Housekeeping" in [AGENTS.md](AGENTS.md)) reads the lines a change adds. In the message files it fails on phrases this file bans: "successfully", "Oops", "Something went wrong", "click here", "is enough", "simply", "E-mail", and a message ending in "!". Everything else here is judgment, and the person who wrote a line can't judge it well, because they already know what it means.
+
+Before you hand new text over (see "Done means" in [ARCHITECTURE.md](ARCHITECTURE.md)), have each line read by someone who didn't write it, such as a new agent with no history. Give them this file, the line, the screen it's on and what the person is doing there, and ask for keep, change or cut. Check every change against what the code does before you take it: a reviewer can make a fact up. If there's nobody to ask, list the new lines with their screens when you hand the change over.
 
 In every other TypeScript, JavaScript, Astro, HTML and Rust file it fails on interface text: text between tags, attributes and properties such as `title` and `aria-label`, and strings that read as a sentence. Move the text to a message file and use its key. The check skips tests, logs and error constructors, `code` and `kbd` elements, and elements marked `translate="no"`, such as a wordmark. It also accepts strings stored under a quoted message key (`"list.empty": "No clips"`), for a file that has to carry a copy of its messages. Generate that copy from the message file; don't write it by hand. The check can miss a single word passed as a plain string ("Paused"), so passing doesn't show that every string has a key.
 
