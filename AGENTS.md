@@ -89,9 +89,9 @@ This covers anything you make that carries a project's brand: wordmarks, icons, 
 
 It's [brand/icon.svg](brand/icon.svg), also at <https://hazylua.dev/agents/brand/icon.svg>. Copy it into the project instead of linking to it, and make the sizes and formats the platform needs from that file. Don't redraw it.
 
-- **Browser tab:** use the SVG as it is. The moon is dark on light tabs and cream on dark ones.
-- **App icons and formats without a dark mode**, such as `.ico` and a phone's home screen: the moon in cream `#f0eae3` on a `#1c1a17` tile, so it shows on any background.
-- **System tray:** the moon alone, cream on a dark taskbar and ink `#1c1915` on a light one.
+- **Browser tab:** use the SVG as it is. The moon is plum `#2f1b2b` on light tabs and pale `#ebe3e6` on dark ones.
+- **App icons and formats without a dark mode**, such as `.ico` and a phone's home screen: the moon in pale blue `#ced8e5` on a plum `#341f2f` tile, so it shows on any background.
+- **System tray:** the moon alone, `#ebe3e6` on a dark taskbar and `#2f1b2b` on a light one.
 
 ## New repositories
 
