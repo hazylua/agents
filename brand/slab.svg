@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true">
+  <style>
+    .ground { fill: #000; }
+    @media (prefers-color-scheme: dark) { .ground { fill: #fff; } }
+  </style>
+  <path class="ground" d="M4.2 3.4L20 2.3L33 3.3L45.2 2.6L44.2 15L45.6 29L44.6 44.8L30 45.4L17 44.3L3.2 45.6L2.4 31L3.4 17Z"/>
+</svg>

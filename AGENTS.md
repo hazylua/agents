@@ -85,6 +85,47 @@ This covers anything you make that carries a project's brand: wordmarks, icons, 
 - **Leave "hazylua" out unless asked for it.** A project's brand is its own name. A project named `notes` is `://notes` in its wordmark, not `hazylua://notes`, and "notes" in plain text, even where a design system's examples show the longer form. This is about branding only: addresses, repository names, licenses and commit authors keep "hazylua" where they need it.
 - **Never ship a blank icon.** Until a project has its own icon, use the default one, a hand-drawn moon on an uneven pebble, everywhere an icon shows: browser tab, app, taskbar, tray, installer, extension. That also rules out the framework's or toolkit's stock icon. Don't draw a new icon unless asked. When the project gets its own, replace the default in all of those places.
 
+### Icon backgrounds
+
+The shape behind an icon's drawing says what the icon stands for. When you're asked to draw an icon, pick the background by that:
+
+- **A project gets a pebble:** a rounded, uneven blob, like the one in the default icon. An app, a tool, an extension or a set of scripts is a project. Draw a new pebble for each one, so no two are the same.
+- **A system gets a cut slab:** a square with straight, slightly crooked edges and sharp corners, as if cut by hand. A system is something projects are built on, such as a design system. The shape is [brand/slab.svg](brand/slab.svg), also at <https://hazylua.dev/agents/brand/slab.svg>.
+
+Both are black with a white drawing in light mode, the reverse in dark.
+
+### Drawing an icon
+
+Sizes here are in units of a 48 by 48 grid, where the background is about 43 units across.
+
+**The idea**
+
+- Draw one subject per icon, and prefer a cute or slightly strange creature or thing over a generic symbol.
+- Leave out any detail that disappears at 16 px.
+
+**The line**
+
+- Draw with one thick, solid line, 2.5 to 3.2 units wide on average. That's about 1 px in a 16 px icon.
+- Make it look drawn by hand: the width varies a little, the line wobbles and its ends are round. Don't add pencil texture, grain or gradients.
+- Use a solid shape only for small parts, such as an eye.
+
+**The spacing**
+
+- Make the drawing 25 to 31 units on its longest side, and keep about 4.5 units or more between it and the edge of its background.
+- **No near-tangents.** A near-tangent is two lines, or a line and an edge, that almost touch or only graze each other. It looks like a mistake, and at 16 px the two merge into a blob. Either join them with a real overlap or keep them clearly apart, with a gap about as wide as the line, around 2.5 units. Evenly spaced lines that belong together, such as the ridges of a fingerprint, can sit closer.
+- Look for near-tangents where an inner line ends near the outline, where two curves run side by side, and where the drawing comes close to its background's edge. To fix one, shorten or move the inner line. Don't thin it to make room.
+- Leave no loose end that looks like it should join another line.
+
+**The file**
+
+- Make one SVG with two filled paths, the background and the drawing, and turn strokes into shapes so the line looks the same everywhere. Give it a label that names the subject, and keep it to about 8 KB.
+- Switch between light and dark inside the SVG with `prefers-color-scheme`. Also export a fixed black version, a fixed white version, one of the drawing alone, and PNGs.
+
+**Before you show it**
+
+- Look at it large, at 32 px and at 16 px, in light and dark, and next to the project's other icons if there are any.
+- For a new icon, offer about five options and say which are weakest at 16 px.
+
 ### The default icon
 
 It's [brand/icon.svg](brand/icon.svg), also at <https://hazylua.dev/agents/brand/icon.svg>. Copy it into the project instead of linking to it, and make the sizes and formats the platform needs from that file. Don't redraw it.
