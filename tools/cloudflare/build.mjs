@@ -8,7 +8,7 @@
 //   agents/<file>.md       each instruction file as-is, at the path it has in the repository (AGENTS.md, stacks/web.md)
 //   _headers               the text type for the main page and the .md files, which browsers would otherwise download
 // Tooling, not part of any instruction: plain Node 22 or later, no dependencies beyond wrangler for deploying.
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -80,6 +80,7 @@ for (const f of files) {
   writeFileSync(join(root, f.path), f.text);
 }
 mkdirSync(root, { recursive: true });
+cpSync(join(repo, "brand"), join(root, "brand"), { recursive: true });
 writeFileSync(join(root, "index.html"), full);
 writeFileSync(join(root, "llms-full.txt"), full);
 writeFileSync(join(root, "llms.txt"), index);
