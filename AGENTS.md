@@ -85,6 +85,15 @@ This covers anything you make that carries a project's brand: wordmarks, icons, 
 - **Leave "hazylua" out unless asked for it.** A project's brand is its own name. A project named `notes` is `://notes` in its wordmark, not `hazylua://notes`, and "notes" in plain text, even where a design system's examples show the longer form. This is about branding only: addresses, repository names, licenses and commit authors keep "hazylua" where they need it.
 - **Never ship a blank icon.** Until a project has its own icon, use the default one, a hand-drawn moon on an uneven pebble, everywhere an icon shows: browser tab, app, taskbar, tray, installer, extension. That also rules out the framework's or toolkit's stock icon. Don't draw a new icon unless asked. When the project gets its own, replace the default in all of those places.
 
+### Icon backgrounds
+
+The shape behind an icon's drawing says what the icon stands for. When you're asked to draw an icon, pick the background by that:
+
+- **A project gets a pebble:** a rounded, uneven blob, like the one in the default icon. An app, a tool, an extension or a set of scripts is a project. Draw a new pebble for each one, so no two are the same.
+- **A system gets a cut slab:** a square with straight, slightly crooked edges and sharp corners, as if cut by hand. A system is something projects are built on, such as a design system. The shape is [brand/slab.svg](brand/slab.svg), also at <https://hazylua.dev/agents/brand/slab.svg>.
+
+Both are black with a white drawing in light mode, the reverse in dark. Leave clear space between the drawing and the edge of its background.
+
 ### The default icon
 
 It's [brand/icon.svg](brand/icon.svg), also at <https://hazylua.dev/agents/brand/icon.svg>. Copy it into the project instead of linking to it, and make the sizes and formats the platform needs from that file. Don't redraw it.
