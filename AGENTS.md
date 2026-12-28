@@ -83,15 +83,18 @@ jobs:
 This covers anything you make that carries a project's brand: wordmarks, icons, window titles, installers, store listings and images.
 
 - **Leave "hazylua" out unless asked for it.** A project's brand is its own name. A project named `notes` is `://notes` in its wordmark, not `hazylua://notes`, and "notes" in plain text, even where a design system's examples show the longer form. This is about branding only: addresses, repository names, licenses and commit authors keep "hazylua" where they need it.
-- **Never ship a blank icon.** Until a project has its own icon, use the default one, a hand-drawn moon, everywhere an icon shows: browser tab, app, taskbar, tray, installer, extension. That also rules out the framework's or toolkit's stock icon. Don't draw a new icon unless asked. When the project gets its own, replace the default in all of those places.
+- **Never ship a blank icon.** Until a project has its own icon, use the default one, a hand-drawn moon on an uneven pebble, everywhere an icon shows: browser tab, app, taskbar, tray, installer, extension. That also rules out the framework's or toolkit's stock icon. Don't draw a new icon unless asked. When the project gets its own, replace the default in all of those places.
 
 ### The default icon
 
 It's [brand/icon.svg](brand/icon.svg), also at <https://hazylua.dev/agents/brand/icon.svg>. Copy it into the project instead of linking to it, and make the sizes and formats the platform needs from that file. Don't redraw it.
 
-- **Browser tab:** use the SVG as it is. The moon is plum `#2f1b2b` on light tabs and pale `#ebe3e6` on dark ones.
-- **App icons and formats without a dark mode**, such as `.ico` and a phone's home screen: the moon in pale blue `#ced8e5` on a plum `#341f2f` tile, so it shows on any background.
-- **System tray:** the moon alone, `#ebe3e6` on a dark taskbar and `#2f1b2b` on a light one.
+It's black and white: a white moon on a black pebble in light mode, the reverse in dark. Don't recolor it, even when the project has its own palette.
+
+- **Where the SVG can follow the mode**, such as a browser tab: use the file as it is.
+- **Formats with one version**, such as `.ico` and `.png`: use the light mode's version with a transparent background. The white moon shows on any background.
+- **Where an image must be opaque**, such as a phone's home screen: put that version on white, with a small margin.
+- **System tray:** the light mode's version on a light taskbar, the dark mode's on a dark one.
 
 ## New repositories
 
