@@ -10,23 +10,18 @@ Then look at the rest of the screen. If it already shows what the string says, d
 
 ### How it sounds
 
-Say it out loud to someone looking at the screen with you. If it sounds like a definition, a law or a slogan, write it the way you'd say it. Three things give it away:
-
-- **It explains how a kind of thing works**, when the reader only cares about the one in front of them. Say what this one does or what this click will do.
-- **It lines up flat facts** and leaves the reader to connect them. Connect them yourself, in one sentence with "if", "until" or "because".
-- **It keeps going after the point is made**, with a line that's there for effect or one the reader could finish alone. "Settings applied but not saved" doesn't need "so they end with this session".
+Read "How it sounds" in [AGENTS.md](AGENTS.md) first. All of it applies here, and the person you're saying the line to is looking at the screen with you. Two examples from interfaces:
 
 | Not this | This |
 | --- | --- |
 | A folder named by a version never changes. The folder above it holds the current release. | Two links, "Latest release" and "Version 2.1". If someone could still pick wrong: "Use a version's folder if you don't want updates." |
-| An air fryer heats food. It always has a basket and a dial. The dial sets the temperature. | Open the basket and turn the dial to the temperature you want. |
 | Drafts are private. Publishing makes a page public. | Only you can see this page until you publish it. |
+
+Don't add what the reader can finish alone: "Settings applied but not saved" doesn't need "so they end with this session".
 
 Don't turn everything into a command. Use one when there's something to do, and just say it when there's a limit or a consequence to know about. "You" is fine wherever you'd say it out loud, but don't reassure ("Don't worry, nothing was lost") or explain why the software works the way it does.
 
 Place decides too. Next to an Archive button, "Archived invoices still count in the yearly total" is worth knowing before the click. Under a page title it's narration.
-
-Leave a line that already works. Wording you'd have picked differently isn't a reason to change it.
 
 ### What goes where
 
@@ -53,7 +48,7 @@ Leave a line that already works. Wording you'd have picked differently isn't a r
 
 The pull request check (see "Housekeeping" in [AGENTS.md](AGENTS.md)) reads the lines a change adds. In the message files it fails on phrases this file bans: "successfully", "Oops", "Something went wrong", "click here", "is enough", "simply", "E-mail", and a message ending in "!". Everything else here is judgment, and the person who wrote a line can't judge it well, because they already know what it means.
 
-Before you hand new text over (see "Done means" in [ARCHITECTURE.md](ARCHITECTURE.md)), have each line read by someone who didn't write it, such as a new agent with no history. Give them this file, the line, the screen it's on and what the person is doing there, and ask for keep, change or cut. Check every change against what the code does before you take it: a reviewer can make a fact up. If there's nobody to ask, list the new lines with their screens when you hand the change over.
+Before you hand new text over (see "Done means" in [ARCHITECTURE.md](ARCHITECTURE.md)), have each line read by someone who didn't write it, such as a new agent with no history. Give them this file, "Writing" from [AGENTS.md](AGENTS.md), the line, the screen it's on and what the person is doing there, and ask for keep, change or cut. Check every change against what the code does before you take it: a reviewer can make a fact up. If there's nobody to ask, list the new lines with their screens when you hand the change over.
 
 In every other TypeScript, JavaScript, Astro, HTML and Rust file it fails on interface text: text between tags, attributes and properties such as `title` and `aria-label`, and strings that read as a sentence. Move the text to a message file and use its key. The check skips tests, logs and error constructors, `code` and `kbd` elements, and elements marked `translate="no"`, such as a wordmark. It also accepts strings stored under a quoted message key (`"list.empty": "No clips"`), for a file that has to carry a copy of its messages. Generate that copy from the message file; don't write it by hand. The check can miss a single word passed as a plain string ("Paused"), so passing doesn't show that every string has a key.
 

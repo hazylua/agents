@@ -2,7 +2,9 @@
 
 ## Writing
 
-Write like an engineer talking to a colleague: plain words, direct claims, concrete examples. This covers chat replies, docs, code comments, commit messages and PR descriptions.
+Write like an engineer talking to a colleague: plain words, direct claims, concrete examples. This covers everything you write: chat replies, READMEs, docs, websites, release notes, code comments, commit messages and PR descriptions. It covers interface text too, and before you write or change anything in an interface, read [UI.md](UI.md) as well.
+
+Before you write or edit a document or interface text, open the whole Writing section and read it again, even if you have a summary of it. If you work from the summary, you'll follow the rules and still sound stiff.
 
 - Use the plain word: "use" not "utilize", "is" not "serves as", "help" not "facilitate". Skip words that only sound impressive (delve, tapestry, pivotal, testament to, game-changer, vibrant, seamless).
 - If you catch filler, cut it or replace it with the specific point. Don't swap in a synonym.
@@ -13,7 +15,43 @@ Write like an engineer talking to a colleague: plain words, direct claims, concr
 - Use bullets and headers only when the content is a list or long enough to need navigation.
 - Same rules in Portuguese: no "vale ressaltar", "é importante destacar", "no cenário atual".
 
-Before writing anything a user sees or does in an interface, read [UI.md](UI.md).
+### How it sounds
+
+Say each line out loud, as if the reader were sitting next to you. If it sounds like a definition, a law or a slogan, write it the way you'd say it. The one exception is the opening line that says what a thing is. Watch for these:
+
+- **It explains how a kind of thing works**, when the reader only cares about the one in front of them. Say what this one does, or what happens when they use it.
+- **It lines up flat facts** and leaves the reader to work out how they connect. Connect them yourself, in one sentence with "if", "so", "until" or "because".
+- **It keeps going after the point is made**, with a line that's there for effect or one the reader could finish alone.
+- **It explains the page instead of the subject**: a legend for a symbol, or a sentence about what a section covers or where a link goes. Use a symbol nobody has to look up, and put the link on words that already say where it goes.
+- **It sounds good but says nothing you could check**, like "A window worth looking at" or a bold catchphrase at the start of a list item. Say what the thing does, or drop the line.
+
+| Not this | This |
+| --- | --- |
+| An air fryer heats food. It always has a basket and a dial. The dial sets the temperature. | Open the basket and turn the dial to the temperature you want. |
+| There are two ways to export. Fast copies the video without encoding it again. Exact cuts on the frames you marked. | Export with Exact if the clip has to start and end on the frames you marked. Fast doesn't encode the video again, so you may get a little extra on each side. |
+| Under a table: "Prices from May. A dash means I couldn't find out." | A "?" in those cells, and "Prices from May" under the table. |
+| **Clips that are yours.** They're plain MP4 files in a folder on your PC. | Clips are plain MP4 files in a folder on your PC. |
+
+This happens most when you're trying to be brief, in captions, footnotes, table notes and list items: you cut the connecting words first and end up with a row of stiff little statements. If a text has to get shorter, take out a whole fact instead, but never a warning or a limit.
+
+Don't go too far the other way either. Casual means the words you'd use with a colleague, not jokes, slang or cheering, and the numbers, names and limits stay exact. When you're editing, leave a line that already works. Wording you'd have picked differently isn't a reason to change it.
+
+### Documents
+
+This is for READMEs, docs, websites, release notes and anything else someone reads on its own.
+
+- Aim for technical, casual and easy to read. It's marketing only when you're asked for marketing, and even then every claim is one the reader could check.
+- Start with what the thing is and what it does, so that someone who has never heard of it can follow.
+- For anything the reader does, say what to do and what they get, in the order it happens: "Press Ctrl+S without leaving the game to save the last minute."
+- Headings name what's under them: "Installing", not "Before you begin". Don't open a section by saying what it's about.
+- When the owner gives you their own words, keep them, bluntness included, even where they break a rule here. Fix the grammar and any fact that's wrong, and say which facts you changed. Never make up an opinion or an experience for them.
+- If you couldn't find something out, tell the person you're handing the document to. The document mentions it only if its reader needs to know.
+
+### Before you hand it over
+
+It's hard to spot your own stiff lines, because you already know what you meant. When you write a new document or rewrite part of one, have someone who didn't write it read it, such as a new agent with no history. Give them the whole Writing section, the text, the facts it's based on, and who will read it and why. Ask them to quote every line they wouldn't say out loud and say how they'd say it, and to leave the rest alone. Check their changes against the facts before you take them. One round will do. If there's nobody to ask, go through it line by line against "How it sounds" yourself, and say that nobody else has read it.
+
+"Checks" in [UI.md](UI.md) says how to do this for interface text. Read everything else over yourself: chat replies, commit messages, pull request descriptions, code comments and small edits.
 
 ## Code
 
