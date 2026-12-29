@@ -1,6 +1,6 @@
 # Interfaces
 
-Read this before writing anything a user sees or does in an interface: labels, buttons, help text, messages, empty states, dialogs, and how they behave.
+Read this before writing anything a user sees or does in an interface: labels, buttons, help text, messages, empty states, dialogs, and how they look and behave.
 
 ## Copy
 
@@ -43,6 +43,21 @@ Place decides too. Next to an Archive button, "Archived invoices still count in 
 - Show an action's result where it happened: the row updates, the button changes state. A toast is only for a result the screen can't show.
 - A reversible action runs at once and offers undo. Ask for confirmation only before an action that can't be undone, and say what it will delete, how much and from where: "This will permanently delete 48 photos from this phone." Naming the place is enough: leave out what stays, where else there's a copy and what the buttons already offer. Each button names what it does, and the one that backs out is "Cancel".
 - A control that can't be used says why, next to it. Prefer leaving it enabled and explaining the problem when it's used.
+
+## Components
+
+This applies when the project follows a design system. A component's spec says how it looks and behaves everywhere, so when you're asked to change a component, its spec changes too, as long as the change fits the design system. If only the app changes, other projects never get the change, and the next update of the design system can undo it. The same goes for a pattern: a whole screen or arrangement the design system describes.
+
+1. **Read the spec first.** If it already says what you were asked for, the app draws it wrong: fix the app and leave the spec alone.
+2. **Otherwise, check that the change fits the design system**: its principles, its rules and how its other components look. If it doesn't, keep it out of the spec. Before you build it, tell the owner which principle or rule it breaks and suggest the closest version that fits. If they still want it as asked, it stays in the app as a difference.
+3. **If it fits, change the spec in the same task**, even when the request names one app or one screen. Follow the design system's own instructions for its examples, checks and version. Change the component itself when the request is about how it looks in general. Add a variant when only some uses need the new look, and say which you did. If the component doesn't exist there yet, add it.
+4. **Then update the app to that version**, with every breaking change since the version it was on, and draw the component from the spec. Don't leave an override in the app that does the same thing. You can prepare the app's change while the spec's is in review, but merge it after the new version is released.
+
+While you're only showing options, keep them out of the spec. Add only the one the owner picks.
+
+Some changes belong to the app alone: where a component sits on a screen, unless a pattern sets that, which of its variants the screen uses, and its words and data. A component can also differ from its spec on purpose, because the change doesn't fit the design system, the owner said it's only for this app, or the platform can't draw it. Naming the app isn't enough: "make the dialogs in notes wider" changes the spec, "make them wider only in notes" doesn't. Write the difference down with its reason where the project lists its differences from the design system, or in its README if there's no such list.
+
+When you hand the work over, link the spec change in your message. If you didn't change the spec, say why: it already said this, the change doesn't fit the design system, or it's only for this app. If you can't reach the design system's repository, make the change in the app, list it as a difference until the spec has it, and tell the owner exactly what the spec needs.
 
 ## Checks
 
